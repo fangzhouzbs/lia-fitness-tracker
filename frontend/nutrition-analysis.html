@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>营养平衡 - Lea Fitness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .dashboard-card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex">
+        <aside class="hidden md:flex flex-col w-64 h-screen bg-white border-r border-gray-200 fixed">
+            <div class="p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center"><i class="fas fa-dumbbell text-white text-xl"></i></div>
+                    <div><h1 class="text-xl font-bold text-gray-800">Lea Fitness</h1><p class="text-sm text-gray-500">个人运动员分析平台</p></div>
+                </div>
+            </div>
+            <div class="px-6 pb-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center"><span class="text-white font-bold text-lg">L</span></div>
+                    <div><h3 class="font-semibold text-gray-800">Léa 张蕾</h3><p class="text-sm text-gray-500">个人运动员</p></div>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-6 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li><a href="index.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-home"></i><span>仪表板</span></a></li>
+                    <li><a href="daily-log.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-calendar-day"></i><span>每日记录</span></a></li>
+                    <li><a href="analytics.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-chart-line"></i><span>分析报告</span></a></li>
+                    <li><a href="insights.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-lightbulb"></i><span>洞察发现</span></a></li>
+                    <li><a href="history.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-history"></i><span>历史记录</span></a></li>
+                    <li><a href="settings.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-cog"></i><span>个人设置</span></a></li>
+                </ul>
+                <div class="mt-10">
+                    <h4 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">快速分析</h4>
+                    <ul class="space-y-1">
+                        <li><a href="weight-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-weight text-gray-500"></i><span>体重趋势</span></a></li>
+                        <li><a href="energy-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bolt text-gray-500"></i><span>能量分析</span></a></li>
+                        <li><a href="sleep-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bed text-gray-500"></i><span>睡眠报告</span></a></li>
+                        <li><a href="nutrition-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm bg-green-100 text-green-700"><i class="fas fa-utensils"></i><span>营养平衡</span></a></li>
+                        <li><a href="training-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-running text-gray-500"></i><span>训练负荷</span></a></li>
+                        <li><a href="stress-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-brain text-gray-500"></i><span>压力管理</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+        <div class="md:hidden w-full bg-white border-b border-gray-200 px-4 py-3 fixed top-0 z-10">
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="text-gray-700"><i class="fas fa-arrow-left text-xl"></i></a>
+                <h1 class="font-bold">营养平衡</h1>
+            </div>
+        </div>
+        <main class="md:ml-64 flex-1 p-4 md:p-6 pt-16 md:pt-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">营养平衡分析</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="dashboard-card p-4 text-center"><div class="text-2xl font-bold text-orange-600">1845</div><div class="text-sm text-gray-600">日均热量</div></div>
+                <div class="dashboard-card p-4 text-center"><div class="text-2xl font-bold text-blue-600">82g</div><div class="text-sm text-gray-600">日均蛋白质</div></div>
+                <div class="dashboard-card p-4 text-center"><div class="text-2xl font-bold text-green-600">215g</div><div class="text-sm text-gray-600">日均碳水</div></div>
+                <div class="dashboard-card p-4 text-center"><div class="text-2xl font-bold text-yellow-600">58g</div><div class="text-sm text-gray-600">日均脂肪</div></div>
+            </div>
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">营养摄入趋势</h3>
+                <div class="h-80"><canvas id="nutritionTrendChart"></canvas></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">宏量营养素分布</h3>
+                    <div class="h-64"><canvas id="macroDistributionChart"></canvas></div>
+                </div>
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">蛋白质摄入分析</h3>
+                    <div class="flex items-center space-x-6 mb-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600">1.65</div>
+                            <div class="text-sm text-gray-600">g/kg体重</div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between text-sm mb-1"><span>目标: 1.6-2.2 g/kg</span><span class="text-green-600">良好</span></div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full" style="width:75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="w-full text-sm">
+                        <thead><tr class="text-gray-500 border-b"><th class="pb-2">来源</th><th class="pb-2">比例</th><th class="pb-2">量</th></tr></thead>
+                        <tbody>
+                            <tr class="border-b"><td class="py-2">动物蛋白</td><td>65%</td><td>53g</td></tr>
+                            <tr class="border-b"><td class="py-2">植物蛋白</td><td>24%</td><td>20g</td></tr>
+                            <tr><td class="py-2">补充剂</td><td>11%</td><td>9g</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">碳水摄入与训练表现相关性</h3>
+                <div class="h-80"><canvas id="carbsTrainingChart"></canvas></div>
+                <p class="mt-4 text-sm text-gray-600">洞察：碳水化合物摄入量>200g时，训练表现平均提高28%。建议训练日增加碳水摄入。</p>
+            </div>
+            <div class="dashboard-card p-6">
+                <h3 class="font-semibold text-gray-800 mb-4">每日营养详情</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="text-left text-gray-500 border-b"><th class="pb-2">日期</th><th class="pb-2">热量</th><th class="pb-2">蛋白质</th><th class="pb-2">碳水</th><th class="pb-2">脂肪</th><th class="pb-2">训练负荷</th><th class="pb-2">能量评分</th></tr></thead>
+                        <tbody>
+                            <tr class="border-b"><td>3月15日</td><td>1850</td><td>85g</td><td>220g</td><td>60g</td><td>380</td><td>7</td></tr>
+                            <tr class="border-b"><td>3月14日</td><td>1920</td><td>80g</td><td>235g</td><td>65g</td><td>420</td><td>6</td></tr>
+                            <tr class="border-b"><td>3月13日</td><td>1750</td><td>75g</td><td>195g</td><td>55g</td><td>0</td><td>8</td></tr>
+                            <tr class="border-b"><td>3月12日</td><td>2100</td><td>85g</td><td>250g</td><td>70g</td><td>450</td><td>7</td></tr>
+                            <tr class="border-b"><td>3月11日</td><td>1800</td><td>78g</td><td>210g</td><td>58g</td><td>380</td><td>8</td></tr>
+                            <tr><td class="font-medium">相关性</td><td class="text-gray-400">-</td><td class="text-green-600">+0.38</td><td class="text-green-600">+0.56</td><td class="text-gray-400">+0.05</td><td class="text-purple-600">+0.42</td><td class="text-green-600">+0.31</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            new Chart(document.getElementById('nutritionTrendChart'), {
+                type: 'line',
+                data: {
+                    labels: ['3/8', '3/9', '3/10', '3/11', '3/12', '3/13', '3/14', '3/15'],
+                    datasets: [
+                        { label: '热量 (kcal)', data: [1900,1850,1800,1800,2100,1750,1920,1850], borderColor: '#f97316', tension: 0.4 },
+                        { label: '蛋白质 (g)', data: [78,80,75,78,85,75,80,85], borderColor: '#3b82f6', tension: 0.4 },
+                        { label: '碳水 (g)', data: [210,205,200,210,250,195,235,220], borderColor: '#10b981', tension: 0.4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+            new Chart(document.getElementById('macroDistributionChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['蛋白质 (16%)', '碳水化合物 (48%)', '脂肪 (30%)', '其他 (6%)'],
+                    datasets: [{
+                        data: [16, 48, 30, 6],
+                        backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#9ca3af']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+            new Chart(document.getElementById('carbsTrainingChart'), {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '碳水 vs 训练表现',
+                        data: [
+                            {x: 195, y: 6}, {x: 235, y: 7}, {x: 210, y: 8}, {x: 250, y: 9},
+                            {x: 180, y: 5}, {x: 220, y: 7}, {x: 205, y: 6}, {x: 240, y: 8}
+                        ],
+                        backgroundColor: '#10b981',
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { title: { display: true, text: '碳水化合物摄入量 (g)' }, min: 170, max: 260 },
+                        y: { title: { display: true, text: '训练评分 (1-10)' }, min: 4, max: 10 }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

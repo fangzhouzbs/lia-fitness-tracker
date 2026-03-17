@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>压力管理 - Lea Fitness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .dashboard-card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex">
+        <aside class="hidden md:flex flex-col w-64 h-screen bg-white border-r border-gray-200 fixed">
+            <div class="p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center"><i class="fas fa-dumbbell text-white text-xl"></i></div>
+                    <div><h1 class="text-xl font-bold text-gray-800">Lea Fitness</h1><p class="text-sm text-gray-500">个人运动员分析平台</p></div>
+                </div>
+            </div>
+            <div class="px-6 pb-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center"><span class="text-white font-bold text-lg">L</span></div>
+                    <div><h3 class="font-semibold text-gray-800">Léa 张蕾</h3><p class="text-sm text-gray-500">个人运动员</p></div>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-6 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li><a href="index.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-home"></i><span>仪表板</span></a></li>
+                    <li><a href="daily-log.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-calendar-day"></i><span>每日记录</span></a></li>
+                    <li><a href="analytics.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-chart-line"></i><span>分析报告</span></a></li>
+                    <li><a href="insights.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-lightbulb"></i><span>洞察发现</span></a></li>
+                    <li><a href="history.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-history"></i><span>历史记录</span></a></li>
+                    <li><a href="settings.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-cog"></i><span>个人设置</span></a></li>
+                </ul>
+                <div class="mt-10">
+                    <h4 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">快速分析</h4>
+                    <ul class="space-y-1">
+                        <li><a href="weight-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-weight text-gray-500"></i><span>体重趋势</span></a></li>
+                        <li><a href="energy-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bolt text-gray-500"></i><span>能量分析</span></a></li>
+                        <li><a href="sleep-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bed text-gray-500"></i><span>睡眠报告</span></a></li>
+                        <li><a href="nutrition-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-utensils text-gray-500"></i><span>营养平衡</span></a></li>
+                        <li><a href="training-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-running text-gray-500"></i><span>训练负荷</span></a></li>
+                        <li><a href="stress-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm bg-red-100 text-red-700"><i class="fas fa-brain"></i><span>压力管理</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+        <div class="md:hidden w-full bg-white border-b border-gray-200 px-4 py-3 fixed top-0 z-10">
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="text-gray-700"><i class="fas fa-arrow-left text-xl"></i></a>
+                <h1 class="font-bold">压力管理</h1>
+            </div>
+        </div>
+        <main class="md:ml-64 flex-1 p-4 md:p-6 pt-16 md:pt-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">压力管理分析</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="dashboard-card p-4 text-center"><div class="text-2xl font-bold text-orange-600">4.5</div><div class="text-sm text-gray-600">本周平均压力</div></div>
+                <div class="dashboard-card p-4 text-center"><div class="text-2xl font-bold text-green-600">-13.5%</div><div class="text-sm text-gray-600">周降幅</div></div>
+                <div class="dashboard-card p-4 text-center"><div class="text-2xl font-bold text-purple-600">+48%</div><div class="text-sm text-gray-600">与恢复相关性</div></div>
+                <div class="dashboard-card p-4 text-center"><div class="text-2xl font-bold text-blue-600">65%</div><div class="text-sm text-gray-600">有效管理天数</div></div>
+            </div>
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">压力水平趋势</h3>
+                <div class="h-80"><canvas id="stressTrendChart"></canvas></div>
+                <div class="mt-4 text-sm text-gray-600">
+                    <p>洞察：压力水平整体呈下降趋势，这是积极的信号。高压力日通常出现在高强度训练日后。</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">压力类型分布</h3>
+                    <div class="h-y-64"><canvas id="stressTypeChart"></canvas></div>
+                </div>
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">压力对恢复的影响</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1"><span>压力对睡眠的影响</span><span class="font-semibold text-red-600">-0.55</span></div>
+                            <div class="text-xs text-gray-600 mb-2">压力每增加1分，睡眠质量平均下降0.55分</div>
+                            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-red-600 h-2 rounded-full" style="width:55%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1"><span>压力对疲劳积累</span><span class="font-semibold text-red-500">+0.48</span></div>
+                            <div class="text-xs text-gray-600 mb-2">高压力日会使第二天的疲劳增加35%</div>
+                            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-red-500 h-2 rounded-full" style="width:48%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1"><span>压力对能量影响</span><span class="font-semibold text-red-400">-0.32</span></div>
+                            <div class="text-xs text-gray-600 mb-2">压力每增加1分，能量下降0.32分</div>
+                            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-red-400 h-2 rounded-full" style="width:32%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1"><span>压力对恢复影响</span><span class="font-semibold text-red-600">-0.62</span></div>
+                            <div class="text-xs text-gray-600 mb-2">压力每增加1分，恢复评分下降0.62分</div>
+                            <div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-red-600 h-2 rounded-full" style="width:62%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">压力延迟效应分析</h3>
+                <div class="h-64"><canvas id="stressDelayChart"></canvas></div>
+                <p class="mt-4 text-sm text-gray-600">洞察：高压力日会使第二天的疲劳增加35%。建议在压力日后安排轻度恢复训练或休息日。</p>
+            </div>
+            <div class="dashboard-card p-6">
+                <h3 class="font-semibold text-gray-800 mb-4">应对策略与效果比较</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="text-left text-gray-500 border-b"><th class="pb-2">应对策略</th><th class="pb-2">使用频率</th><th class="pb-2">平均效果 (压力降低)</th><th class="pb-2">后续影响 (第二天)</th><th class="pb-2">建议</th></tr></thead>
+                        <tbody>
+                            <tr class="border-b"><td class="py-2">冥想/正念</td><td>3天/周</td><td class="text-green-600">-1.8分</td><td class="text-green-600">能量+0.5</td><td>增加到5天/周</td></tr>
+                            <tr class="border-b"><td class="py-2">散步/户外活动</td><td>6天/周</td><td class="text-green-600">-1.2分</td><td class="text-green-600">睡眠+0.8</td><td>保持良好</td></tr>
+                            <tr class="border-b"><td class="py-2">泡沫轴按摩</td><td>4天/周</td><td class="text-green-500">-0.8分</td><td class="text-green-500">恢复+0.4</td><td>保持良好</td></tr>
+                            <tr class="border-b"><td class="py-2">音乐放松</td><td>2天/周</td><td class="text-green-400">-0.6分</td><td class="text-green-400">无显著影响</td><td>可结合冥想</td></tr>
+                            <tr class="border-b"><td class="py-2">社交活动</td><td>1天/周</td><td class="text-yellow-500">-0.5分</td><td class="text-green-500">能量+0.3</td><td>适度增加</td></tr>
+                            <tr><td class="py-2">未使用策略</td><td>-</td><td class="text-red-500">+0.3分</td><td class="text-red-500">疲劳+0.4</td><td>避免无应对</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-4 text-sm text-gray-600">建议：冥想是您最有效的减压策略，建议增加使用频率到每天10分钟。</p>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            new Chart(document.getElementById('stressTrendChart'), {
+                type: 'line',
+                data: {
+                    labels: ['3月8日', '3月9日', '3月10日', '3月11日', '3月12日', '3月13日', '3月14日', '3月15日'],
+                    datasets: [
+                        {
+                            label: '压力水平 (1-10)',
+                            data: [6, 5, 7, 6, 5, 4, 6, 5],
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '恢复评分 (1-10)',
+                            data: [6.5, 7.2, 5.8, 6.5, 7.8, 8.2, 7.5, 8.1],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { min: 0, max: 10 } } }
+            });
+            new Chart(document.getElementById('stressTypeChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['训练压力', '工作压力', '生活压力', '无明确压力'],
+                    datasets: [{
+                        data: [40, 35, 20, 5],
+                        backgroundColor: ['#ef4444', '#f59e0b', '#8b5cf6', '#9ca3af']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+            new Chart(document.getElementById('stressDelayChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['压力高时', '压力正常时', '压力低时'],
+                    datasets: [
+                        {
+                            label: '当天疲劳',
+                            data: [6.8, 4.5, 2.5],
+                            backgroundColor: '#ef4444',
+                            borderRadius: 6
+                        },
+                        {
+                            label: '第二天疲劳',
+                            data: [8.1, 4.8, 2.8],
+                            backgroundColor: '#f97316',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+        });
+    </script>
+</body>
+</html>

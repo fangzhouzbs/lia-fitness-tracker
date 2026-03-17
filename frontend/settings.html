@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人设置 - Lea Fitness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .dashboard-card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .nav-active { background-color: #1e40af; color: white; }
+        .toggle-checkbox:checked { right: 0; border-color: #3b82f6; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #3b82f6; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="hidden md:flex flex-col w-64 h-screen bg-white border-r border-gray-200 fixed">
+            <div class="p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-dumbbell text-white text-xl"></i>
+                    </div>
+                    <div><h1 class="text-xl font-bold text-gray-800">Lea Fitness</h1><p class="text-sm text-gray-500">个人运动员分析平台</p></div>
+                </div>
+            </div>
+            <div class="px-6 pb-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center"><span class="text-white font-bold text-lg">L</span></div>
+                    <div><h3 class="font-semibold text-gray-800">Léa 张蕾</h3><p class="text-sm text-gray-500">个人运动员</p></div>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-6 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li><a href="index.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-home"></i><span>仪表板</span></a></li>
+                    <li><a href="daily-log.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-calendar-day"></i><span>每日记录</span></a></li>
+                    <li><a href="analytics.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-chart-line"></i><span>分析报告</span></a></li>
+                    <li><a href="insights.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-lightbulb"></i><span>洞察发现</span></a></li>
+                    <li><a href="history.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-history"></i><span>历史记录</span></a></li>
+                    <li><a href="settings.html" class="nav-active flex items-center space-x-3 px-4 py-3 rounded-lg text-white"><i class="fas fa-cog"></i><span>个人设置</span></a></li>
+                </ul>
+                <div class="mt-10">
+                    <h4 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">快速分析</h4>
+                    <ul class="space-y-1">
+                        <li><a href="weight-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-weight text-gray-500"></i><span>体重趋势</span></a></li>
+                        <li><a href="energy-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bolt text-gray-500"></i><span>能量分析</span></a></li>
+                        <li><a href="sleep-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bed text-gray-500"></i><span>睡眠报告</span></a></li>
+                        <li><a href="nutrition-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-utensils text-gray-500"></i><span>营养平衡</span></a></li>
+                        <li><a href="training-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-running text-gray-500"></i><span>训练负荷</span></a></li>
+                        <li><a href="stress-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-brain text-gray-500"></i><span>压力管理</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+            <div class="p-6 border-t border-gray-200">
+                <div class="text-center text-gray-500 text-sm">
+                    <p>今日记录：<span class="font-semibold text-green-600">已完成</span></p>
+                    <p class="mt-1">连续记录：<span class="font-semibold">14 天</span></p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile Header -->
+        <div class="md:hidden w-full bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between fixed top-0 z-10">
+            <div class="flex items-center space-x-3">
+                <button onclick="history.back()" class="text-gray-700"><i class="fas fa-arrow-left text-xl"></i></button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center"><i class="fas fa-dumbbell text-white text-sm"></i></div>
+                    <h1 class="font-bold text-gray-800">个人设置</h1>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4 md:p-6 pt-16 md:pt-6">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">个人设置</h2>
+                <p class="text-gray-600 mt-1">管理您的账户和个人偏好设置</p>
+            </div>
+
+            <!-- Profile Settings -->
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">个人信息</h3>
+                <div class="flex items-center space-x-6 mb-6">
+                    <div class="w-20 h-20 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                        <span class="text-white font-bold text-2xl">L</span>
+                    </div>
+                    <div>
+                        <button class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">更换头像</button>
+                        <p class="text-xs text-gray-500 mt-2">支持 JPG, PNG 格式，最大 2MB</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">姓名</label>
+                        <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="Léa 张蕾">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">性别</label>
+                        <select class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                            <option>女</option>
+                            <option>男</option>
+                            <option>其他</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">出生日期</label>
+                        <input type="date" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="1995-06-15">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">身高 (cm)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="165">
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button class="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold">保存修改</button>
+                </div>
+            </div>
+
+            <!-- Body Goals -->
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">身体目标</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">目标体重 (kg)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="55.0">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">目标体脂率 (%)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="20.0">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">目标肌肉量 (kg)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="23.0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Goals -->
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">每日目标</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">热量 (kcal)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="2000">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">碳水化合物 (g)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="250">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">蛋白质 (g)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="90">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">脂肪 (g)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="65">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training Settings -->
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">训练设置</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">每周训练目标 (天)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="5">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">每次训练时长目标 (分钟)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="60">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">目标训练负荷</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="400">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">睡眠目标 (小时)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" value="8.0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">通知设置</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="font-medium text-gray-800">每日提醒</p>
+                            <p class="text-sm text-gray-500">每天提醒记录当日数据</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="font-medium text-gray-800">训练提醒</p>
+                            <p class="text-sm text-gray-500">训练日前一天提醒</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="font-medium text-gray-800">周报推送</p>
+                            <p class="text-sm text-gray-500">每周发送数据分析报告</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- App Settings -->
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">应用设置</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">语言</label>
+                        <select class="w-full max-w-xs px-4 py-2 border border-gray-300 rounded-lg">
+                            <option>简体中文</option>
+                            <option>English</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">时区</label>
+                        <select class="w-full max-w-xs px-4 py-2 border border-gray-300 rounded-lg">
+                            <option>Asia/Shanghai (GMT+8)</option>
+                            <option>America/New_York (GMT-5)</option>
+                            <option>Europe/London (GMT+0)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">数据管理</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="font-medium text-gray-800">导出数据</p>
+                            <p class="text-sm text-gray-500">下载您的所有数据 (JSON/CSV)</p>
+                        </div>
+                        <button class="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-100">导出</button>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="font-medium text-gray-800">备份设置</p>
+                            <p class="text-sm text-gray-500">自动备份您的数据到云端</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="dashboard-card p-6 border border-red-200">
+                <h3 class="font-semibold text-red-600 mb-4">危险区域</h3>
+                <div class="flex items-center justify-between p-4 bg-red-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-800">删除账户</p>
+                        <p class="text-sm text-gray-500">永久删除您的账户和所有数据</p>
+                    </div>
+                    <button class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">删除</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lea Fitness - 个人运动员分析平台</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #1e40af;
+            --primary-blue-light: #3b82f6;
+            --primary-orange: #f97316;
+            --primary-green: #10b981;
+            --primary-yellow: #f59e0b;
+            --primary-red: #ef4444;
+            --light-bg: #f8fafc;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: #1f2937;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .metric-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .badge-excellent { background-color: #d1fae5; color: #065f46; }
+        .badge-good { background-color: #dcfce7; color: #166534; }
+        .badge-moderate { background-color: #fef3c7; color: #92400e; }
+        .badge-poor { background-color: #fee2e2; color: #991b1b; }
+        
+        .nav-active {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary:hover { background-color: var(--primary-blue-light); }
+        
+        .insight-card {
+            border-left: 4px solid var(--primary-orange);
+            padding-left: 16px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex">
+        <!-- Navigation Sidebar -->
+        <aside class="hidden md:flex flex-col w-64 h-screen bg-white border-r border-gray-200 fixed">
+            <!-- Logo -->
+            <div class="p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-dumbbell text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Lea Fitness</h1>
+                        <p class="text-sm text-gray-500">个人运动员分析平台</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Profile -->
+            <div class="px-6 pb-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">L</span>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800">Léa 张蕾</h3>
+                        <p class="text-sm text-gray-500">个人运动员</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Menu -->
+            <nav class="flex-1 px-4 py-6 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li>
+                        <a href="index.html" class="nav-active flex items-center space-x-3 px-4 py-3 rounded-lg text-white">
+                            <i class="fas fa-home"></i>
+                            <span>仪表板</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="daily-log.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                            <i class="fas fa-calendar-day"></i>
+                            <span>每日记录</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="analytics.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                            <i class="fas fa-chart-line"></i>
+                            <span>分析报告</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="insights.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>洞察发现</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="history.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                            <i class="fas fa-history"></i>
+                            <span>历史记录</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="settings.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                            <i class="fas fa-cog"></i>
+                            <span>个人设置</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- Sub-pages Quick Links -->
+                <div class="mt-10">
+                    <h4 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">快速分析</h4>
+                    <ul class="space-y-1">
+                        <li><a href="weight-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-weight text-gray-500"></i><span>体重趋势</span></a></li>
+                        <li><a href="energy-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bolt text-gray-500"></i><span>能量分析</span></a></li>
+                        <li><a href="sleep-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bed text-gray-500"></i><span>睡眠报告</span></a></li>
+                        <li><a href="nutrition-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-utensils text-gray-500"></i><span>营养平衡</span></a></li>
+                        <li><a href="training-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-running text-gray-500"></i><span>训练负荷</span></a></li>
+                        <li><a href="stress-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-brain text-gray-500"></i><span>压力管理</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+            
+            <!-- Footer -->
+            <div class="p-6 border-t border-gray-200">
+                <div class="text-center text-gray-500 text-sm">
+                    <p>今日记录：<span class="font-semibold text-green-600">已完成</span></p>
+                    <p class="mt-1">连续记录：<span class="font-semibold">14 天</span></p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile Header -->
+        <div class="md:hidden w-full bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between fixed top-0 z-10">
+            <div class="flex items-center space-x-3">
+                <button id="mobile-menu-btn" class="text-gray-700">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-dumbbell text-white text-sm"></i>
+                    </div>
+                    <h1 class="font-bold text-gray-800">Lea Fitness</h1>
+                </div>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                <span class="text-white font-bold text-sm">L</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4 md:p-6 pt-16 md:pt-6">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">仪表板</h2>
+                    <p class="text-gray-600 mt-1">个人运动员分析平台 - 您的个人运动科学实验室</p>
+                </div>
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <div class="text-sm text-gray-600">
+                        <i class="far fa-calendar mr-2"></i>
+                        <span id="current-date">2026年3月15日</span>
+                    </div>
+                    <a href="daily-log.html" class="btn-primary flex items-center space-x-2">
+                        <i class="fas fa-plus"></i>
+                        <span>今日记录</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <!-- Readiness Score -->
+                <div class="dashboard-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-700">准备度评分</h3>
+                        <span class="metric-badge badge-good">良好</span>
+                    </div>
+                    <div class="flex items-end space-x-2">
+                        <span class="text-3xl font-bold text-gray-800">7.4</span>
+                        <span class="text-gray-500 mb-1">/10</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">训练建议：<span class="font-semibold text-green-600">中等强度训练</span></p>
+                </div>
+                
+                <!-- Energy Level -->
+                <div class="dashboard-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-700">能量水平</h3>
+                        <span class="metric-badge badge-good">良好</span>
+                    </div>
+                    <div class="flex items-end space-x-2">
+                        <span class="text-3xl font-bold text-gray-800">7</span>
+                        <span class="text-gray-500 mb-1">/10</span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">比昨天 <span class="font-semibold text-green-600">+0.5</span></p>
+                </div>
+                
+                <!-- Fatigue Score -->
+                <div class="dashboard-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-700">疲劳评分</h3>
+                        <span class="metric-badge badge-moderate">中等</span>
+                    </div>
+                    <div class="flex items-end space-x-2">
+                        <span class="text-3xl font-bold text-gray-800">5.2</span>
+                        <span class="text-gray-500 mb-1">/10</span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 52%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">疲劳模型：<span class="font-semibold">23.4</span></p>
+                </div>
+                
+                <!-- Recovery Score -->
+                <div class="dashboard-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-700">恢复评分</h3>
+                        <span class="metric-badge badge-excellent">优秀</span>
+                    </div>
+                    <div class="flex items-end space-x-2">
+                        <span class="text-3xl font-bold text-gray-800">8.1</span>
+                        <span class="text-gray-500 mb-1">/10</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">基于睡眠质量、压力水平和训练负荷</p>
+                </div>
+            </div>
+            
+            <!-- Charts Row 1 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Weight Trend -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">体重趋势 (kg)</h3>
+                    <div class="h-64">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">当前体重</p>
+                            <p class="text-lg font-bold">55.2 kg</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">7日变化</p>
+                            <p class="text-lg font-bold text-green-600">-0.3 kg</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">目标体重</p>
+                            <p class="text-lg font-bold">55.0 kg</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Energy Trend -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">能量趋势 (1-10)</h3>
+                    <div class="h-64">
+                        <canvas id="energyChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-100">
+                        <p class="text-sm text-gray-600">能量水平与睡眠时长的相关性: <span class="font-semibold text-blue-600">+0.72</span> (强相关)</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Row 2 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Sleep vs Energy -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">睡眠 vs 能量</h3>
+                    <div class="h-64">
+                        <canvas id="sleepEnergyChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-100">
+                        <p class="text-sm text-gray-600">睡眠质量对能量水平的解释度: <span class="font-semibold text-green-600">65%</span></p>
+                    </div>
+                </div>
+                
+                <!-- Training Load vs Fatigue -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">训练负荷 vs 疲劳</h3>
+                    <div class="h-64">
+                        <canvas id="trainingFatigueChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-100">
+                        <p class="text-sm text-gray-600">训练负荷公式: <span class="font-semibold">Sets × Reps × Weight × RPE</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Insights Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Recent Insights -->
+                <div class="dashboard-card p-6 lg:col-span-2">
+                    <h3 class="font-semibold text-gray-800 mb-4">近期洞察</h3>
+                    <div class="space-y-4">
+                        <div class="insight-card">
+                            <h4 class="font-semibold text-gray-800 mb-1">睡眠是关键影响因素</h4>
+                            <p class="text-gray-600 text-sm">睡眠解释了您能量水平变化的61%。当睡眠超过7小时，第二天能量平均提高1.8分。</p>
+                            <div class="mt-2 text-xs text-gray-500">基于过去30天数据分析</div>
+                        </div>
+                        
+                        <div class="insight-card">
+                            <h4 class="font-semibold text-gray-800 mb-1">碳水化合物与训练表现</h4>
+                            <p class="text-gray-600 text-sm">碳水化合物摄入量>200g时，训练表现平均提高28%。建议训练日增加碳水摄入。</p>
+                            <div class="mt-2 text-xs text-gray-500">相关度: +0.56</div>
+                        </div>
+                        
+                        <div class="insight-card">
+                            <h4 class="font-semibold text-gray-800 mb-1">压力延迟效应</h4>
+                            <p class="text-gray-600 text-sm">高压力日会使第二天的疲劳增加35%。建议在压力日后安排轻度恢复训练。</p>
+                            <div class="mt-2 text-xs text-gray-500">基于疲劳模型分析</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Training Recommendations -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">今日训练建议</h3>
+                    <div class="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg mb-4">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                                <i class="fas fa-running text-blue-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">中等强度训练</h4>
+                                <p class="text-sm text-gray-600">基于准备度评分: 7.4/10</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">推荐训练类型</p>
+                                <p class="text-sm text-gray-600">力量训练 + 中等有氧</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">目标训练负荷</p>
+                                <p class="text-sm text-gray-600">350-450 (当前疲劳: 5.2)</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">营养建议</p>
+                                <p class="text-sm text-gray-600">训练前补充快速碳水</p>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full mt-4 btn-primary">查看详细训练计划</button>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <h4 class="font-semibold text-gray-800 mb-3">训练负荷跟踪</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">急性训练负荷 (ATL)</span>
+                                <span class="font-semibold">72.5</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">慢性训练负荷 (CTL)</span>
+                                <span class="font-semibold">65.3</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">训练压力平衡 (TSB)</span>
+                                <span class="font-semibold text-green-600">+7.2</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <p class="text-center text-gray-500 text-sm">Lea Fitness - 个人运动员分析平台 | 数据最后更新: 今日 08:30 | <a href="#" class="text-blue-600 hover:underline">刷新数据</a></p>
+            </div>
+        </main>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        // Set current date
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+        document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', options);
+        
+        // Initialize Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Weight Trend Chart
+            const weightCtx = document.getElementById('weightChart').getContext('2d');
+            new Chart(weightCtx, {
+                type: 'line',
+                data: {
+                    labels: ['3/8', '3/9', '3/10', '3/11', '3/12', '3/13', '3/14', '3/15'],
+                    datasets: [{
+                        label: '体重 (kg)',
+                        data: [55.8, 55.7, 55.6, 55.5, 55.4, 55.3, 55.2, 55.2],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: false, min: 54.5, max: 56.5, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+            
+            // Energy Trend Chart
+            const energyCtx = document.getElementById('energyChart').getContext('2d');
+            new Chart(energyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                    datasets: [{
+                        label: '能量',
+                        data: [6, 7, 5, 8, 7, 6, 8],
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 10, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+            
+            // Sleep vs Energy Chart
+            const sleepEnergyCtx = document.getElementById('sleepEnergyChart').getContext('2d');
+            new Chart(sleepEnergyCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '睡眠 vs 能量',
+                        data: [
+                            {x: 6.5, y: 5}, {x: 7.0, y: 6}, {x: 7.5, y: 7}, {x: 8.0, y: 8},
+                            {x: 8.5, y: 9}, {x: 6.0, y: 4}, {x: 7.2, y: 6}, {x: 7.8, y: 8},
+                            {x: 6.8, y: 5}, {x: 8.2, y: 9}
+                        ],
+                        backgroundColor: '#10b981',
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { title: { display: true, text: '睡眠时长 (小时)' }, min: 5.5, max: 9 },
+                        y: { title: { display: true, text: '能量评分 (1-10)' }, min: 3, max: 10 }
+                    }
+                }
+            });
+            
+            // Training Load vs Fatigue Chart
+            const trainingFatigueCtx = document.getElementById('trainingFatigueChart').getContext('2d');
+            new Chart(trainingFatigueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', '今日'],
+                    datasets: [
+                        {
+                            label: '训练负荷',
+                            data: [320, 380, 450, 420, 380, 450, 400],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '疲劳评分',
+                            data: [4.2, 4.8, 5.5, 5.2, 4.9, 5.4, 5.2],
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, position: 'bottom' } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

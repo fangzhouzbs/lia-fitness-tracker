@@ -1,0 +1,482 @@
+"""
+Lea Fitness Backend API
+基于重要参数.txt的运动科学算法实现
+"""
+
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import Optional, List
+from datetime import datetime, date
+import mysql.connector
+from mysql.connector import pooling
+import os
+
+# 创建FastAPI应用
+app = FastAPI(title="Lea Fitness API", version="1.0.0")
+
+# 配置CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# 数据库连接池配置
+DB_CONFIG = {
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", 3306)),
+    "user": os.getenv("DB_USER", "lia_user"),
+    "password": os.getenv("DB_PASSWORD", "LiaFit2024!"),
+    "database": os.getenv("DB_NAME", "lea_fitness"),
+    "pool_name": "lea_pool",
+    "pool_size": 5
+}
+
+# 创建连接池
+connection_pool = None
+
+def get_db():
+    """获取数据库连接"""
+    global connection_pool
+    if connection_pool is None:
+        try:
+            connection_pool = pooling.MySQLConnectionPool(**DB_CONFIG)
+        except mysql.connector.Error as err:
+            print(f"数据库连接错误: {err}")
+            return None
+    return connection_pool.get_connection()
+
+
+# ==================== 数据模型 ====================
+
+class SleepRecord(BaseModel):
+    """睡眠记录模型"""
+    date: str
+    sleep_start: str  # 格式: "23:00"
+    sleep_end: str    # 格式: "07:00"
+    sleep_duration: float  # 小时
+    sleep_quality: int     # 1-10
+
+
+class EnergyRecord(BaseModel):
+    """能量记录模型"""
+    date: str
+    morning_energy: int    # 1-10
+    midday_energy: int     # 1-10
+    evening_energy: int    # 1-10
+
+
+class BodyMetrics(BaseModel):
+    """身体指标模型"""
+    date: str
+    weight: float          # kg
+    body_fat: float        # %
+    muscle_mass: float     # kg
+    water_content: float   # %
+
+
+class NutritionRecord(BaseModel):
+    """营养记录模型"""
+    date: str
+    calories: int          # kcal
+    carbs: float           # g
+    protein: float         # g
+    fat: float             # g
+    fiber: float           # g
+
+
+class TrainingExercise(BaseModel):
+    """训练动作模型"""
+    name: str
+    sets: int
+    reps: int
+    weight: float
+    rpe: int
+
+
+class TrainingRecord(BaseModel):
+    """训练记录模型"""
+    date: str
+    training_types: List[str]  # ["strength", "cardio", "hiit"]
+    duration: int              # 分钟
+    rpe: int                   # 1-10
+    exercises: List[TrainingExercise]
+
+
+class StressRecoveryRecord(BaseModel):
+    """压力与恢复记录模型"""
+    date: str
+    stress_level: int          # 1-10
+    doms: int                  # 延迟性肌肉酸痛 1-10
+    recovery_feel: int         # 主观恢复感受 1-10
+    recovery_activities: List[str]
+
+
+class DailyLogComplete(BaseModel):
+    """完整每日记录"""
+    user_id: int = 1
+    sleep: SleepRecord
+    energy: EnergyRecord
+    body: BodyMetrics
+    nutrition: NutritionRecord
+    training: TrainingRecord
+    stress_recovery: StressRecoveryRecord
+    notes: Optional[str] = ""
+
+
+# ==================== 核心算法实现 ====================
+
+def calculate_training_load(training: TrainingRecord) -> int:
+    """
+    计算训练负荷 (Training Load)
+    公式: 训练负荷 = 组数 × 次数 × 重量 × RPE
+    
+    Args:
+        training: 训练记录
+    
+    Returns:
+        训练负荷值
+    """
+    total_load = 0
+    for exercise in training.exercises:
+        exercise_load = exercise.sets * exercise.reps * exercise.weight * exercise.rpe
+        total_load += exercise_load
+    
+    # 归一化到合理范围
+    return int(total_load / 100)
+
+
+def calculate_recovery_score(sleep: SleepRecord, stress_recovery: StressRecoveryRecord) -> float:
+    """
+    计算恢复评分 (Recovery Score)
+    公式: RecoveryScore = 0.35×睡眠时长 + 0.25×睡眠质量 + 0.20×能量 - 0.10×压力 - 0.10×疲劳
+    
+    Args:
+        sleep: 睡眠记录
+        stress_recovery: 压力与恢复记录
+    
+    Returns:
+        恢复评分 (0-10)
+    """
+    # 归一化睡眠时长到0-10范围
+    sleep_duration_score = min(sleep.sleep_duration / 8.0 * 10, 10)
+    
+    # 压力和疲劳是负向指标
+    stress_impact = (10 - stress_recovery.stress_level) / 10.0
+    fatigue_impact = (10 - stress_recovery.doms) / 10.0
+    
+    recovery = (
+        0.35 * sleep_duration_score +
+        0.25 * sleep.sleep_quality +
+        0.20 * stress_recovery.recovery_feel +
+        0.10 * stress_impact +
+        0.10 * fatigue_impact
+    )
+    
+    return round(recovery, 1)
+
+
+def calculate_fatigue_accumulation(training_load: int, stress_level: int) -> float:
+    """
+    计算疲劳积累 (Fatigue Accumulation)
+    公式: 疲劳积累 = 训练负荷 × 训练天数 × 常数 + 压力影响
+    
+    Args:
+        training_load: 训练负荷
+        stress_level: 压力水平 (1-10)
+    
+    Returns:
+        疲劳积累值
+    """
+    # 假设连续训练3天
+    training_days = 3
+    
+    fatigue = (training_load * training_days / 100) + (stress_level * 0.5)
+    return round(fatigue, 1)
+
+
+def calculate_readiness_score(recovery_score: float, fatigue_accumulation: float) -> float:
+    """
+    计算准备度评分 (Readiness Score)
+    公式: ReadinessScore = 0.5 × RecoveryScore + 0.5 × (10 - FatigueAccumulation)
+    
+    Args:
+        recovery_score: 恢复评分
+        fatigue_accumulation: 疲劳积累
+    
+    Returns:
+        准备度评分 (0-10)
+    """
+    readiness = 0.5 * recovery_score + 0.5 * (10 - fatigue_accumulation)
+    return round(min(max(readiness, 0), 10), 1)
+
+
+# ==================== API 路由 ====================
+
+@app.get("/")
+async def root():
+    """API根路径"""
+    return {
+        "message": "Lea Fitness API",
+        "version": "1.0.0",
+        "status": "running"
+    }
+
+
+@app.get("/health")
+async def health_check():
+    """健康检查"""
+    try:
+        conn = get_db()
+        if conn:
+            conn.close()
+            return {"status": "healthy", "database": "connected"}
+        return {"status": "healthy", "database": "disconnected"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+
+@app.post("/api/daily-log")
+async def save_daily_log(log: DailyLogComplete):
+    """
+    保存每日记录
+    
+    计算并保存:
+    - 训练负荷 (Training Load)
+    - 恢复评分 (Recovery Score)
+    - 疲劳积累 (Fatigue Accumulation)
+    - 准备度评分 (Readiness Score)
+    """
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor()
+        
+        # 计算各项指标
+        training_load = calculate_training_load(log.training)
+        recovery_score = calculate_recovery_score(log.sleep, log.stress_recovery)
+        fatigue_accumulation = calculate_fatigue_accumulation(
+            training_load, 
+            log.stress_recovery.stress_level
+        )
+        readiness_score = calculate_readiness_score(recovery_score, fatigue_accumulation)
+        
+        # 计算平均能量
+        avg_energy = (log.energy.morning_energy + log.energy.midday_energy + log.energy.evening_energy) / 3
+        
+        # 保存到数据库
+        insert_query = """
+        INSERT INTO daily_metrics 
+        (user_id, date, weight, body_fat, muscle_mass, water_content,
+         sleep_duration, sleep_quality, morning_energy, midday_energy, evening_energy,
+         avg_energy, calories, carbs, protein, fat, fiber,
+         training_load, recovery_score, fatigue_accumulation, readiness_score,
+         stress_level, doms, recovery_feel, notes)
+        VALUES 
+        (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        
+        values = (
+            log.user_id,
+            log.sleep.date,
+            log.body.weight,
+            log.body.body_fat,
+            log.body.muscle_mass,
+            log.body.water_content,
+            log.sleep.sleep_duration,
+            log.sleep.sleep_quality,
+            log.energy.morning_energy,
+            log.energy.midday_energy,
+            log.energy.evening_energy,
+            round(avg_energy, 1),
+            log.nutrition.calories,
+            log.nutrition.carbs,
+            log.nutrition.protein,
+            log.nutrition.fat,
+            log.nutrition.fiber,
+            training_load,
+            recovery_score,
+            fatigue_accumulation,
+            readiness_score,
+            log.stress_recovery.stress_level,
+            log.stress_recovery.doms,
+            log.stress_recovery.recovery_feel,
+            log.notes
+        )
+        
+        cursor.execute(insert_query, values)
+        
+        # 保存训练动作详情
+        if log.training.exercises:
+            for exercise in log.training.exercises:
+                exercise_query = """
+                INSERT INTO training_exercises 
+                (user_id, date, exercise_name, sets, reps, weight, rpe, training_load)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                """
+                cursor.execute(exercise_query, (
+                    log.user_id,
+                    log.training.date,
+                    exercise.name,
+                    exercise.sets,
+                    exercise.reps,
+                    exercise.weight,
+                    exercise.rpe,
+                    training_load
+                ))
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+        
+        return {
+            "status": "success",
+            "message": "每日记录已保存",
+            "calculated_values": {
+                "training_load": training_load,
+                "recovery_score": recovery_score,
+                "fatigue_accumulation": fatigue_accumulation,
+                "readiness_score": readiness_score
+            }
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/daily-log/{user_id}")
+async def get_daily_logs(user_id: int, start_date: str = None, end_date: str = None):
+    """获取每日记录"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        query = "SELECT * FROM daily_metrics WHERE user_id = %s"
+        params = [user_id]
+        
+        if start_date:
+            query += " AND date >= %s"
+            params.append(start_date)
+        if end_date:
+            query += " AND date <= %s"
+            params.append(end_date)
+        
+        query += " ORDER BY date DESC"
+        
+        cursor.execute(query, params)
+        results = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/analysis/trends/{user_id}")
+async def get_trends(user_id: int, days: int = 14):
+    """获取趋势分析数据"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        query = """
+        SELECT date, weight, avg_energy, recovery_score, readiness_score, 
+               training_load, sleep_duration, sleep_quality
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/insights/{user_id}")
+async def get_insights(user_id: int):
+    """获取AI洞察分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 获取最近30天数据
+        query = """
+        SELECT 
+            AVG(avg_energy) as avg_energy,
+            AVG(sleep_duration) as avg_sleep,
+            AVG(sleep_quality) as avg_sleep_quality,
+            AVG(recovery_score) as avg_recovery,
+            AVG(weight) as avg_weight,
+            AVG(calories) as avg_calories,
+            AVG(carbS) as avg_carbs,
+            AVG(protein) as avg_protein,
+            AVG(training_load) as avg_training_load,
+            AVG(stress_level) as avg_stress
+        FROM daily_metrics 
+        WHERE user_id = %s AND date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+        """
+        
+        cursor.execute(query, (user_id,))
+        result = cursor.fetchone()
+        
+        # 生成洞察
+        insights = []
+        
+        if result['avg_sleep'] and result['avg_sleep'] > 7:
+            insights.append({
+                "type": "positive",
+                "title": "睡眠充足",
+                "description": f"您过去30天的平均睡眠时间为{result['avg_sleep']:.1f}小时，这对恢复很有帮助。"
+            })
+        
+        if result['avg_energy'] and result['avg_energy'] < 6:
+            insights.append({
+                "type": "warning",
+                "title": "能量水平待提升",
+                "description": "建议增加碳水化合物摄入，确保充足睡眠。"
+            })
+        
+        if result['avg_stress'] and result['avg_stress'] > 6:
+            insights.append({
+                "type": "warning",
+                "title": "压力水平较高",
+                "description": "高压力会影响恢复，建议尝试冥想或户外活动。"
+            })
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "insights": insights, "stats": result}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

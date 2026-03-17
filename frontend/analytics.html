@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分析报告 - Lea Fitness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .dashboard-card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .nav-active { background-color: #1e40af; color: white; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="hidden md:flex flex-col w-64 h-screen bg-white border-r border-gray-200 fixed">
+            <div class="p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-dumbbell text-white text-xl"></i>
+                    </div>
+                    <div><h1 class="text-xl font-bold text-gray-800">Lea Fitness</h1><p class="text-sm text-gray-500">个人运动员分析平台</p></div>
+                </div>
+            </div>
+            <div class="px-6 pb-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center"><span class="text-white font-bold text-lg">L</span></div>
+                    <div><h3 class="font-semibold text-gray-800">Léa 张蕾</h3><p class="text-sm text-gray-500">个人运动员</p></div>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-6 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li><a href="index.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-home"></i><span>仪表板</span></a></li>
+                    <li><a href="daily-log.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-calendar-day"></i><span>每日记录</span></a></li>
+                    <li><a href="analytics.html" class="nav-active flex items-center space-x-3 px-4 py-3 rounded-lg text-white"><i class="fas fa-chart-line"></i><span>分析报告</span></a></li>
+                    <li><a href="insights.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-lightbulb"></i><span>洞察发现</span></a></li>
+                    <li><a href="history.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-history"></i><span>历史记录</span></a></li>
+                    <li><a href="settings.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-cog"></i><span>个人设置</span></a></li>
+                </ul>
+                <div class="mt-10">
+                    <h4 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">快速分析</h4>
+                    <ul class="space-y-1">
+                        <li><a href="weight-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-weight text-gray-500"></i><span>体重趋势</span></a></li>
+                        <li><a href="energy-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bolt text-gray-500"></i><span>能量分析</span></a></li>
+                        <li><a href="sleep-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bed text-gray-500"></i><span>睡眠报告</span></a></li>
+                        <li><a href="nutrition-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-utensils text-gray-500"></i><span>营养平衡</span></a></li>
+                        <li><a href="training-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-running text-gray-500"></i><span>训练负荷</span></a></li>
+                        <li><a href="stress-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-brain text-gray-500"></i><span>压力管理</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+            <div class="p-6 border-t border-gray-200">
+                <div class="text-center text-gray-500 text-sm">
+                    <p>今日记录：<span class="font-semibold text-green-600">已完成</span></p>
+                    <p class="mt-1">连续记录：<span class="font-semibold">14 天</span></p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile Header -->
+        <div class="md:hidden w-full bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between fixed top-0 z-10">
+            <div class="flex items-center space-x-3">
+                <button onclick="history.back()" class="text-gray-700"><i class="fas fa-arrow-left text-xl"></i></button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center"><i class="fas fa-dumbbell text-white text-sm"></i></div>
+                    <h1 class="font-bold text-gray-800">分析报告</h1>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4 md:p-6 pt-16 md:pt-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">分析报告</h2>
+                    <p class="text-gray-600 mt-1">全方位分析您的运动表现和身体数据</p>
+                </div>
+                <div class="flex space-x-2 mt-4 md:mt-0">
+                    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">周报</button>
+                    <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">月报</button>
+                    <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">年报</button>
+                </div>
+            </div>
+
+            <!-- Time Range Selector -->
+            <div class="dashboard-card p-4 mb-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded text-sm hover:bg-gray-200">7天</button>
+                        <button class="px-3 py-1 bg-blue-600 text-white rounded text-sm">14天</button>
+                        <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded text-sm hover:bg-gray-200">30天</button>
+                        <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded text-sm hover:bg-gray-200">90天</button>
+                    </div>
+                    <div class="text-sm text-gray-600">
+                        数据范围：2026年3月1日 - 2026年3月14日
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="dashboard-card p-4 text-center">
+                    <div class="text-2xl font-bold text-blue-600">14</div>
+                    <div class="text-sm text-gray-600">训练天数</div>
+                </div>
+                <div class="dashboard-card p-4 text-center">
+                    <div class="text-2xl font-bold text-green-600">12.5h</div>
+                    <div class="text-sm text-gray-600">总训练时长</div>
+                </div>
+                <div class="dashboard-card p-4 text-center">
+                    <div class="text-2xl font-bold text-purple-600">8,420</div>
+                    <div class="text-sm text-gray-600">总训练负荷</div>
+                </div>
+                <div class="dashboard-card p-4 text-center">
+                    <div class="text-2xl font-bold text-orange-600">+0.8kg</div>
+                    <div class="text-sm text-gray-600">体重变化</div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Weekly Training Load -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">周训练负荷</h3>
+                    <div class="h-64"><canvas id="weeklyLoadChart"></canvas></div>
+                </div>
+
+                <!-- Body Composition -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">身体成分变化</h3>
+                    <div class="h-64"><canvas id="bodyCompChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Energy Distribution -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">能量分布</h3>
+                    <div class="h-64"><canvas id="energyDistChart"></canvas></div>
+                </div>
+
+                <!-- Sleep Quality Trend -->
+                <div class="dashboard-card p-6">
+                    <h3 class="font-semibold text-gray-800 mb-4">睡眠质量趋势</h3>
+                    <div class="h-64"><canvas id="sleepTrendChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Detailed Metrics Table -->
+            <div class="dashboard-card p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">详细指标对比</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-gray-500 border-b">
+                                <th class="pb-3">指标</th>
+                                <th class="pb-3">本周</th>
+                                <th class="pb-3">上周</th>
+                                <th class="pb-3">变化</th>
+                                <th class="pb-3">趋势</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b">
+                                <td class="py-3 font-medium">平均能量</td>
+                                <td class="py-3">6.8</td>
+                                <td class="py-3">6.2</td>
+                                <td class="py-3 text-green-600">+9.7%</td>
+                                <td class="py-3"><i class="fas fa-arrow-up text-green-500"></i></td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-3 font-medium">平均睡眠</td>
+                                <td class="py-3">7.5h</td>
+                                <td class="py-3">7.2h</td>
+                                <td class="py-3 text-green-600">+4.2%</td>
+                                <td class="py-3"><i class="fas fa-arrow-up text-green-500"></i></td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-3 font-medium">训练频率</td>
+                                <td class="py-3">5次/周</td>
+                                <td class="py-3">4次/周</td>
+                                <td class="py-3 text-green-600">+25%</td>
+                                <td class="py-3"><i class="fas fa-arrow-up text-green-500"></i></td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-3 font-medium">平均训练负荷</td>
+                                <td class="py-3">385</td>
+                                <td class="py-3">340</td>
+                                <td class="py-3 text-green-600">+13.2%</td>
+                                <td class="py-3"><i class="fas fa-arrow-up text-green-500"></i></td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-3 font-medium">蛋白质摄入</td>
+                                <td class="py-3">82g</td>
+                                <td class="py-3">78g</td>
+                                <td class="py-3 text-green-600">+5.1%</td>
+                                <td class="py-3"><i class="fas fa-arrow-up text-green-500"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 font-medium">压力水平</td>
+                                <td class="py-3">4.5</td>
+                                <td class="py-3">5.2</td>
+                                <td class="py-3 text-green-600">-13.5%</td>
+                                <td class="py-3"><i class="fas fa-arrow-down text-green-500"></i></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Training Breakdown -->
+            <div class="dashboard-card p-6">
+                <h3 class="font-semibold text-gray-800 mb-4">训练类型分布</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="w-24 h-24 mx-auto mb-3 rounded-full bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-dumbbell text-blue-600 text-3xl"></i>
+                        </div>
+                        <div class="font-semibold text-gray-800">力量训练</div>
+                        <div class="text-2xl font-bold text-blue-600">60%</div>
+                        <div class="text-sm text-gray-500">8次 / 14天</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-24 h-24 mx-auto mb-3 rounded-full bg-green-100 flex items-center justify-center">
+                            <i class="fas fa-running text-green-600 text-3xl"></i>
+                        </div>
+                        <div class="font-semibold text-gray-800">有氧训练</div>
+                        <div class="text-2xl font-bold text-green-600">25%</div>
+                        <div class="text-sm text-gray-500">4次 / 14天</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-24 h-24 mx-auto mb-3 rounded-full bg-purple-100 flex items-center justify-center">
+                            <i class="fas fa-heartbeat text-purple-600 text-3xl"></i>
+                        </div>
+                        <div class="font-semibold text-gray-800">HIIT</div>
+                        <div class="text-2xl font-bold text-purple-600">15%</div>
+                        <div class="text-sm text-gray-500">2次 / 14天</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Weekly Training Load Chart
+            new Chart(document.getElementById('weeklyLoadChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                    datasets: [{
+                        label: '训练负荷',
+                        data: [420, 380, 450, 0, 380, 520, 300],
+                        backgroundColor: ['#3b82f6', '#3b82f6', '#3b82f6', '#e5e7eb', '#3b82f6', '#3b82f6', '#3b82f6'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            // Body Composition Chart
+            new Chart(document.getElementById('bodyCompChart'), {
+                type: 'line',
+                data: {
+                    labels: ['3/1', '3/4', '3/7', '3/10', '3/14'],
+                    datasets: [
+                        { label: '体重', data: [56.0, 55.8, 55.5, 55.3, 55.2], borderColor: '#3b82f6', tension: 0.4 },
+                        { label: '肌肉量', data: [21.5, 21.6, 21.8, 21.9, 22.0], borderColor: '#10b981', tension: 0.4 },
+                        { label: '体脂', data: [23.2, 23.0, 22.8, 22.6, 22.5], borderColor: '#f97316', tension: 0.4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            // Energy Distribution Chart
+            new Chart(document.getElementById('energyDistChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['高能量 (8-10)', '中能量 (5-7)', '低能量 (1-4)'],
+                    datasets: [{
+                        data: [4, 7, 3],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // Sleep Quality Trend Chart
+            new Chart(document.getElementById('sleepTrendChart'), {
+                type: 'line',
+                data: {
+                    labels: ['3/8', '3/9', '3/10', '3/11', '3/12', '3/13', '3/14'],
+                    datasets: [
+                        { label: '睡眠时长', data: [7.5, 8.0, 7.2, 7.8, 8.2, 7.5, 8.0], borderColor: '#8b5cf6', fill: true, backgroundColor: 'rgba(139, 92, 246, 0.1)', tension: 0.4 },
+                        { label: '睡眠质量', data: [7, 8, 6, 8, 9, 7, 8], borderColor: '#06b6d4', fill: true, backgroundColor: 'rgba(6, 182, 212, 0.1)', tension: 0.4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { min: 0, max: 10, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

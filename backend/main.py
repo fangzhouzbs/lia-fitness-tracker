@@ -596,6 +596,338 @@ async def get_insights(user_id: int):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/api/dashboard/{user_id}")
+async def get_dashboard_data(user_id: int, days: int = 7):
+    """获取仪表板数据"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 获取最近的每日记录
+        recent_data_query = """
+        SELECT 
+            date, weight, avg_energy, sleep_duration, sleep_quality,
+            recovery_score, readiness_score, training_load
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(recent_data_query, (user_id, days))
+        recent_data = cursor.fetchall()
+        
+        # 获取关键指标的平均值和趋势
+        summary_query = """
+        SELECT 
+            AVG(weight) as avg_weight,
+            AVG(avg_energy) as avg_energy,
+            AVG(sleep_duration) as avg_sleep_hours,
+            AVG(sleep_quality) as avg_sleep_quality,
+            AVG(recovery_score) as avg_recovery,
+            AVG(readiness_score) as avg_readiness,
+            AVG(training_load) as avg_training_load,
+            MAX(recovery_score) as best_recovery,
+            MAX(readiness_score) as best_readiness
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
+        """
+        cursor.execute(summary_query, (user_id, days))
+        summary = cursor.fetchone()
+        
+        # 计算趋势（与之前周期对比）
+        trend_query = """
+        SELECT 
+            AVG(recovery_score) as prev_recovery,
+            AVG(readiness_score) as prev_readiness,
+            AVG(avg_energy) as prev_energy
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL %s * 2 DAY)
+        AND date < DATE_SUB(CURDATE(), INTERVAL %s DAY)
+        """
+        cursor.execute(trend_query, (user_id, days, days))
+        prev_summary = cursor.fetchone()
+        
+        # 计算百分比变化
+        summary['recovery_change'] = 0
+        summary['readiness_change'] = 0
+        if prev_summary and prev_summary['prev_recovery']:
+            summary['recovery_change'] = round(
+                ((summary['avg_recovery'] or 0) - (prev_summary['prev_recovery'] or 0)) / (prev_summary['prev_recovery'] or 1) * 100, 
+                1
+            )
+        
+        cursor.close()
+        conn.close()
+        
+        return {
+            "status": "success",
+            "summary": summary,
+            "recent_data": recent_data,
+            "period_days": days
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/analysis/energy/{user_id}")
+async def get_energy_analysis(user_id: int, days: int = 30):
+    """获取能量水平分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        query = """
+        SELECT 
+            date, 
+            morning_energy, 
+            midday_energy, 
+            evening_energy,
+            avg_energy,
+            sleep_duration,
+            sleep_quality,
+            recovery_score,
+            training_load
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "energy"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/analysis/sleep/{user_id}")
+async def get_sleep_analysis(user_id: int, days: int = 30):
+    """获取睡眠分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        query = """
+        SELECT 
+            date, 
+            sleep_duration, 
+            sleep_quality,
+            sleep_start,
+            sleep_end,
+            avg_energy,
+            recovery_score,
+            stress_level
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "sleep"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/analysis/training/{user_id}")
+async def get_training_analysis(user_id: int, days: int = 30):
+    """获取训练分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 获取主表数据
+        query = """
+        SELECT 
+            dm.date,
+            dm.training_load,
+            dm.training_types,
+            dm.duration,
+            dm.rpe,
+            dm.recovery_score,
+            dm.readiness_score,
+            (SELECT COUNT(*) FROM training_exercises te 
+             WHERE te.user_id = dm.user_id AND te.date = dm.date) as exercise_count
+        FROM daily_metrics dm
+        WHERE dm.user_id = %s 
+        ORDER BY dm.date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        # 解析JSON字段
+        import json
+        for item in results:
+            if item.get('training_types'):
+                item['training_types'] = json.loads(item['training_types'])
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "training"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/analysis/nutrition/{user_id}")
+async def get_nutrition_analysis(user_id: int, days: int = 30):
+    """获取营养分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        query = """
+        SELECT 
+            date, 
+            calories,
+            carbs,
+            protein,
+            fat,
+            fiber,
+            weight,
+            avg_energy,
+            training_load
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        # 计算营养素比例
+        for item in results:
+            if item['calories'] and item['calories'] > 0:
+                item['carbs_percent'] = round(item['carbs'] * 4 / item['calories'] * 100, 1) if item['carbs'] else 0
+                item['protein_percent'] = round(item['protein'] * 4 / item['calories'] * 100, 1) if item['protein'] else 0
+                item['fat_percent'] = round(item['fat'] * 9 / item['calories'] * 100, 1) if item['fat'] else 0
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "nutrition"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/analysis/stress/{user_id}")
+async def get_stress_analysis(user_id: int, days: int = 30):
+    """获取压力分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        query = """
+        SELECT 
+            date, 
+            stress_level,
+            doms,
+            recovery_feel,
+            recovery_activities,
+            sleep_quality,
+            avg_energy,
+            training_load
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        # 解析JSON字段
+        import json
+        for item in results:
+            if item.get('recovery_activities'):
+                item['recovery_activities'] = json.loads(item['recovery_activities'])
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "stress"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/analysis/weight/{user_id}")
+async def get_weight_analysis(user_id: int, days: int = 90):
+    """获取体重分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        query = """
+        SELECT 
+            date, 
+            weight,
+            body_fat,
+            muscle_mass,
+            water_content,
+            calories,
+            training_load,
+            avg_energy
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        # 计算变化
+        if len(results) > 0:
+            first_weight = results[-1].get('weight')
+            latest_weight = results[0].get('weight')
+            if first_weight and latest_weight:
+                weight_change = latest_weight - first_weight
+                results[0]['total_change'] = weight_change
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "weight"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=6868)

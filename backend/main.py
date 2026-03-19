@@ -359,6 +359,113 @@ async def save_daily_log(log: DailyLogComplete):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/api/daily-log/{user_id}/{date}")
+async def get_daily_log_by_date(user_id: int, date: str):
+    """获取特定日期的完整每日记录"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 查询主表 daily_metrics
+        query = "SELECT * FROM daily_metrics WHERE user_id = %s AND date = %s"
+        cursor.execute(query, (user_id, date))
+        main_record = cursor.fetchone()
+        
+        if not main_record:
+            # 如果没有记录，返回空
+            cursor.close()
+            conn.close()
+            return {
+                "status": "success",
+                "data": None,
+                "message": "未找到该日期的记录"
+            }
+        
+        # 查询训练动作详情
+        exercise_query = """
+        SELECT exercise_name as name, sets, reps, weight, rpe
+        FROM training_exercises
+        WHERE user_id = %s AND date = %s
+        ORDER BY id
+        """
+        cursor.execute(exercise_query, (user_id, date))
+        exercises = cursor.fetchall()
+        
+        # 解析 JSON 字段
+        import json
+        training_types = json.loads(main_record.get('training_types', '[]')) if main_record.get('training_types') else []
+        recovery_activities = json.loads(main_record.get('recovery_activities', '[]')) if main_record.get('recovery_activities') else []
+        
+        # 构建响应数据结构
+        result = {
+            "user_id": user_id,
+            "sleep": {
+                "date": main_record['date'].strftime('%Y-%m-%d') if hasattr(main_record['date'], 'strftime') else main_record['date'],
+                "sleep_start": main_record.get('sleep_start'),
+                "sleep_end": main_record.get('sleep_end'),
+                "sleep_duration": main_record.get('sleep_duration'),
+                "sleep_quality": main_record.get('sleep_quality')
+            },
+            "energy": {
+                "date": main_record['date'].strftime('%Y-%m-%d') if hasattr(main_record['date'], 'strftime') else main_record['date'],
+                "morning_energy": main_record.get('morning_energy'),
+                "midday_energy": main_record.get('midday_energy'),
+                "evening_energy": main_record.get('evening_energy')
+            },
+            "body": {
+                "date": main_record['date'].strftime('%Y-%m-%d') if hasattr(main_record['date'], 'strftime') else main_record['date'],
+                "weight": main_record.get('weight'),
+                "body_fat": main_record.get('body_fat'),
+                "muscle_mass": main_record.get('muscle_mass'),
+                "water_content": main_record.get('water_content')
+            },
+            "nutrition": {
+                "date": main_record['date'].strftime('%Y-%m-%d') if hasattr(main_record['date'], 'strftime') else main_record['date'],
+                "calories": main_record.get('calories'),
+                "carbs": main_record.get('carbs'),
+                "protein": main_record.get('protein'),
+                "fat": main_record.get('fat'),
+                "fiber": main_record.get('fiber')
+            },
+            "training": {
+                "date": main_record['date'].strftime('%Y-%m-%d') if hasattr(main_record['date'], 'strftime') else main_record['date'],
+                "training_types": training_types,
+                "duration": main_record.get('training_load', 0) > 0 and 60 or 0,  # 简化，从训练负荷推断时长
+                "rpe": main_record.get('training_load', 0) > 0 and 7 or 0,  # 简化，默认7
+                "exercises": exercises
+            },
+            "stress_recovery": {
+                "date": main_record['date'].strftime('%Y-%m-%d') if hasattr(main_record['date'], 'strftime') else main_record['date'],
+                "stress_level": main_record.get('stress_level'),
+                "doms": main_record.get('doms'),
+                "recovery_feel": main_record.get('recovery_feel'),
+                "recovery_activities": recovery_activities
+            },
+            "notes": main_record.get('notes', ''),
+            "calculated_values": {
+                "training_load": main_record.get('training_load'),
+                "recovery_score": main_record.get('recovery_score'),
+                "fatigue_accumulation": main_record.get('fatigue_accumulation'),
+                "readiness_score": main_record.get('readiness_score')
+            }
+        }
+        
+        cursor.close()
+        conn.close()
+        
+        return {
+            "status": "success",
+            "data": result,
+            "message": "数据加载成功"
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.get("/api/daily-log/{user_id}")
 async def get_daily_logs(user_id: int, start_date: str = None, end_date: str = None):
     """获取每日记录"""

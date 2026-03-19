@@ -410,8 +410,250 @@
             });
         }
         
-        // 页面加载后设置当前日期
-        document.addEventListener('DOMContentLoaded', setCurrentDate);
+        // 页面加载后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            setCurrentDate();
+            setupDateButtons();
+        });
+        
+        // 设置动态日期按钮
+        function setupDateButtons() {
+            const now = new Date();
+            const buttonContainer = document.querySelector('.flex.space-x-2');
+            if (!buttonContainer) return;
+            
+            const buttons = buttonContainer.querySelectorAll('button');
+            if (buttons.length !== 4) return;
+            
+            // 日期数组：今天、昨天、前天、大前天
+            const dates = [];
+            for (let i = 0; i < 4; i++) {
+                const date = new Date(now);
+                date.setDate(now.getDate() - i);
+                dates.push(date);
+            }
+            
+            // 按钮文本映射
+            const buttonTexts = ['今天', '昨天', '前天', '大前天'];
+            
+            buttons.forEach((button, index) => {
+                const date = dates[index];
+                // 更新按钮文本
+                if (index < 2) {
+                    // 今天和昨天保持中文
+                    button.textContent = buttonTexts[index];
+                } else {
+                    // 其他显示月/日格式
+                    const month = date.getMonth() + 1;
+                    const day = date.getDate();
+                    button.textContent = `${month}/${day}`;
+                }
+                
+                // 设置日期数据属性
+                const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD
+                button.setAttribute('data-date', dateStr);
+                
+                // 绑定点击事件（移除现有监听器避免重复）
+                button.replaceWith(button.cloneNode(true));
+            });
+            
+            // 重新获取按钮（因为被替换了）
+            const newButtons = buttonContainer.querySelectorAll('button');
+            newButtons.forEach((button, index) => {
+                button.addEventListener('click', async function() {
+                    const date = this.getAttribute('data-date');
+                    if (date) {
+                        await loadDailyLog(date);
+                    }
+                });
+                
+                // 高亮今天按钮
+                if (index === 0) {
+                    button.classList.remove('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+                    button.classList.add('bg-blue-600', 'text-white');
+                } else {
+                    button.classList.remove('bg-blue-600', 'text-white');
+                    button.classList.add('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+                }
+            });
+        }
+        
+        // 从API加载指定日期的数据并填充表单
+        async function loadDailyLog(date) {
+            try {
+                const userId = 1; // 默认用户ID
+                const response = await fetch(`http://localhost:8000/api/daily-log/${userId}/${date}`);
+                const result = await response.json();
+                
+                if (response.ok && result.data) {
+                    const data = result.data;
+                    fillFormWithData(data);
+                    
+                    // 更新当前日期显示
+                    const dateElement = document.getElementById('currentDate');
+                    if (dateElement) {
+                        const dateObj = new Date(date);
+                        const year = dateObj.getFullYear();
+                        const month = dateObj.getMonth() + 1;
+                        const day = dateObj.getDate();
+                        const days = ['日', '一', '二', '三', '四', '五', '六'];
+                        const weekDay = days[dateObj.getDay()];
+                        dateElement.textContent = `${year}年${month}月${day}日 星期${weekDay}`;
+                    }
+                    
+                    // 更新按钮高亮状态
+                    updateButtonHighlight(date);
+                    
+                    alert('数据加载成功！');
+                } else {
+                    console.log('该日期无数据，显示空白表单');
+                    clearForm();
+                }
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                alert('加载数据失败，请检查网络连接和后端服务');
+            }
+        }
+        
+        // 用数据填充表单
+        function fillFormWithData(data) {
+            // 睡眠数据
+            if (data.sleep) {
+                setInputValue('sleepStart', data.sleep.sleep_start);
+                setInputValue('sleepEnd', data.sleep.sleep_end);
+                setInputValue('sleepDuration', data.sleep.sleep_duration);
+                setInputValue('sleepQuality', data.sleep.sleep_quality);
+            }
+            
+            // 能量数据
+            if (data.energy) {
+                setInputValue('morningEnergy', data.energy.morning_energy);
+                setInputValue('middayEnergy', data.energy.midday_energy);
+                setInputValue('eveningEnergy', data.energy.evening_energy);
+            }
+            
+            // 身体数据
+            if (data.body) {
+                setInputValue('weight', data.body.weight);
+                setInputValue('bodyFat', data.body.body_fat);
+                setInputValue('muscleMass', data.body.muscle_mass);
+                setInputValue('waterContent', data.body.water_content);
+            }
+            
+            // 营养数据
+            if (data.nutrition) {
+                setInputValue('calories', data.nutrition.calories);
+                setInputValue('carbs', data.nutrition.carbs);
+                setInputValue('protein', data.nutrition.protein);
+                setInputValue('fat', data.nutrition.fat);
+                setInputValue('fiber', data.nutrition.fiber);
+            }
+            
+            // 训练数据
+            if (data.training) {
+                setInputValue('trainingDuration', data.training.duration);
+                setInputValue('rpe', data.training.rpe);
+                
+                // 训练类型复选框
+                if (data.training.training_types && Array.isArray(data.training.training_types)) {
+                    document.querySelectorAll('input[name="trainingType"]').forEach(checkbox => {
+                        checkbox.checked = data.training.training_types.includes(checkbox.value);
+                    });
+                }
+                
+                // 训练动作表格
+                if (data.training.exercises && Array.isArray(data.training.exercises)) {
+                    const tbody = document.getElementById('trainingTableBody');
+                    tbody.innerHTML = ''; // 清空现有行
+                    
+                    data.training.exercises.forEach(exercise => {
+                        const row = document.createElement('tr');
+                        row.className = 'border-b';
+                        row.innerHTML = `
+                            <td class="py-2"><input type="text" class="form-input" value="${exercise.name || ''}" placeholder="动作名称"></td>
+                            <td class="py-2"><input type="number" class="form-input" value="${exercise.sets || 0}" style="width:60px"></td>
+                            <td class="py-2"><input type="number" class="form-input" value="${exercise.reps || 0}" style="width:60px"></td>
+                            <td class="py-2"><input type="number" class="form-input" value="${exercise.weight || 0}" style="width:70px"></td>
+                            <td class="py-2"><input type="number" class="form-input" value="${exercise.rpe || 7}" style="width:60px"></td>
+                            <td class="py-2"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                }
+            }
+            
+            // 压力恢复数据
+            if (data.stress_recovery) {
+                setInputValue('stressLevel', data.stress_recovery.stress_level);
+                setInputValue('doms', data.stress_recovery.doms);
+                setInputValue('recoveryFeel', data.stress_recovery.recovery_feel);
+                
+                // 恢复活动复选框
+                if (data.stress_recovery.recovery_activities && Array.isArray(data.stress_recovery.recovery_activities)) {
+                    document.querySelectorAll('input[name="recoveryActivity"]').forEach(checkbox => {
+                        checkbox.checked = data.stress_recovery.recovery_activities.includes(checkbox.value);
+                    });
+                }
+            }
+            
+            // 备注
+            setTextareaValue('notes', data.notes || '');
+        }
+        
+        // 辅助函数：设置输入框值
+        function setInputValue(name, value) {
+            const element = document.querySelector(`[name="${name}"]`);
+            if (element && value !== null && value !== undefined) {
+                element.value = value;
+            }
+        }
+        
+        // 辅助函数：设置文本区域值
+        function setTextareaValue(name, value) {
+            const element = document.querySelector(`textarea[name="${name}"]`);
+            if (element && value !== null && value !== undefined) {
+                element.value = value;
+            }
+        }
+        
+        // 清空表单以准备新建记录
+        function clearForm() {
+            // 清空输入框
+            document.querySelectorAll('input[type="text"], input[type="number"]').forEach(input => {
+                if (!input.hasAttribute('data-preserve')) {
+                    input.value = '';
+                }
+            });
+            
+            // 取消所有复选框
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // 清空文本区域
+            document.querySelectorAll('textarea').forEach(textarea => {
+                textarea.value = '';
+            });
+            
+            // 清空训练表格
+            const tbody = document.getElementById('trainingTableBody');
+            tbody.innerHTML = '';
+        }
+        
+        // 更新按钮高亮状态
+        function updateButtonHighlight(selectedDate) {
+            const buttons = document.querySelectorAll('.flex.space-x-2 button');
+            buttons.forEach(button => {
+                const buttonDate = button.getAttribute('data-date');
+                if (buttonDate === selectedDate) {
+                    button.classList.remove('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+                    button.classList.add('bg-blue-600', 'text-white');
+                } else {
+                    button.classList.remove('bg-blue-600', 'text-white');
+                    button.classList.add('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+                }
+            });
+        }
         
         function addTrainingRow() {
             const tbody = document.getElementById('trainingTableBody');

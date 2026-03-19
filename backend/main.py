@@ -11,6 +11,7 @@ from datetime import datetime, date
 import mysql.connector
 from mysql.connector import pooling
 import os
+import json
 
 # 创建FastAPI应用
 app = FastAPI(title="Lea Fitness API", version="1.0.0")
@@ -269,17 +270,22 @@ async def save_daily_log(log: DailyLogComplete):
         # 计算平均能量
         avg_energy = (log.energy.morning_energy + log.energy.midday_energy + log.energy.evening_energy) / 3
         
-        # 保存到数据库
+        # 保存到数据库 - 更新完整字段（包含训练类型和恢复活动）
         insert_query = """
         INSERT INTO daily_metrics 
-        (user_id, date, weight, body_fat, muscle_mass, water_content,
-         sleep_duration, sleep_quality, morning_energy, midday_energy, evening_energy,
-         avg_energy, calories, carbs, protein, fat, fiber,
+        (user_id, date, weight, body_fat, muscle_mass, water_content, training_types,
+         sleep_duration, sleep_quality, sleep_start, sleep_end,
+         morning_energy, midday_energy, evening_energy, avg_energy,
+         calories, carbs, protein, fat, fiber,
          training_load, recovery_score, fatigue_accumulation, readiness_score,
-         stress_level, doms, recovery_feel, notes)
+         stress_level, doms, recovery_feel, recovery_activities, notes)
         VALUES 
-        (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
+        
+        # 将训练类型和恢复活动列表转换为JSON字符串
+        training_types_json = json.dumps(log.training.training_types) if log.training.training_types else '[]'
+        recovery_activities_json = json.dumps(log.stress_recovery.recovery_activities) if log.stress_recovery.recovery_activities else '[]'
         
         values = (
             log.user_id,
@@ -288,8 +294,11 @@ async def save_daily_log(log: DailyLogComplete):
             log.body.body_fat,
             log.body.muscle_mass,
             log.body.water_content,
+            training_types_json,
             log.sleep.sleep_duration,
             log.sleep.sleep_quality,
+            log.sleep.sleep_start,
+            log.sleep.sleep_end,
             log.energy.morning_energy,
             log.energy.midday_energy,
             log.energy.evening_energy,
@@ -306,6 +315,7 @@ async def save_daily_log(log: DailyLogComplete):
             log.stress_recovery.stress_level,
             log.stress_recovery.doms,
             log.stress_recovery.recovery_feel,
+            recovery_activities_json,
             log.notes
         )
         

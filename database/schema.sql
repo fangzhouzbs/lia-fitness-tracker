@@ -215,3 +215,9 @@ SELECT
     AVG(recovery_score) as avg_recovery
 FROM daily_metrics 
 WHERE user_id = 1 AND date >= DATE_SUB(CURDATE(), INTERVAL 14 DAY);
+
+-- 添加训练类型字段到每日指标表
+ALTER TABLE daily_metrics ADD COLUMN training_types JSON AFTER water_content;
+
+-- 添加恢复活动字段到每日指标表（简化，避免关联表复杂性）
+ALTER TABLE daily_metrics ADD COLUMN recovery_activities JSON AFTER recovery_feel;

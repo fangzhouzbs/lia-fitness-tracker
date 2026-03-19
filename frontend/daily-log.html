@@ -95,7 +95,7 @@
                     <p class="text-gray-600 mt-1">记录今天的运动、饮食、睡眠和身体数据</p>
                 </div>
                 <div class="flex items-center space-x-2 mt-4 md:mt-0">
-                    <span class="text-sm text-gray-600"><i class="far fa-calendar mr-2"></i>2026年3月15日</span>
+                    <span class="text-sm text-gray-600"><i class="far fa-calendar mr-2"></i><span id="currentDate">2026年3月15日</span></span>
                 </div>
             </div>
 
@@ -388,6 +388,31 @@
     </div>
 
     <script>
+        // 设置当前日期
+        function setCurrentDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const days = ['日', '一', '二', '三', '四', '五', '六'];
+            const weekDay = days[now.getDay()];
+            const dateString = `${year}年${month}月${day}日 星期${weekDay}`;
+            
+            const dateElement = document.getElementById('currentDate');
+            if (dateElement) {
+                dateElement.textContent = dateString;
+            }
+            
+            // 同时设置表单中的日期字段（如果需要）
+            const dateInputs = document.querySelectorAll('input[name="date"]');
+            dateInputs.forEach(input => {
+                input.value = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+            });
+        }
+        
+        // 页面加载后设置当前日期
+        document.addEventListener('DOMContentLoaded', setCurrentDate);
+        
         function addTrainingRow() {
             const tbody = document.getElementById('trainingTableBody');
             const row = document.createElement('tr');
@@ -403,36 +428,130 @@
             tbody.appendChild(row);
         }
 
-        function saveDailyLog(event) {
+        async function saveDailyLog(event) {
             event.preventDefault();
-            const form = document.getElementById('dailyLogForm');
-            const formData = new FormData(form);
             
-            // Calculate training load using formula: Sets × Reps × Weight × RPE
-            const totalSets = parseInt(formData.get('sets') || 0);
-            const totalReps = parseInt(formData.get('reps') || 0);
-            const rpe = parseInt(formData.get('rpe') || 7);
-            const avgWeight = 25; // Calculate average from table
-            const trainingLoad = Math.round(totalSets * totalReps * avgWeight * rpe / 100);
+            // 显示加载状态
+            const submitButton = event.target.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>保存中...</span>';
+            submitButton.disabled = true;
             
-            // Calculate recovery score
-            const sleepQuality = parseInt(formData.get('sleepQuality') || 7);
-            const stressLevel = parseInt(formData.get('stressLevel') || 5);
-            const recoveryFeel = parseInt(formData.get('recoveryFeel') || 8);
-            const recoveryScore = Math.round((sleepQuality * 0.4 + (10 - stressLevel) * 0.3 + recoveryFeel * 0.3) * 10) / 10;
-            
-            // Calculate fatigue accumulation
-            const trainingDays = 3; // Days since last rest
-            const fatigueAccumulation = Math.round((trainingLoad * trainingDays / 100 + stressLevel * 0.5) * 10) / 10;
-            
-            // Calculate readiness score
-            const readinessScore = Math.round((recoveryScore * 0.5 + (10 - fatigueAccumulation) * 0.5) * 10) / 10;
-            
-            alert('记录已保存！\n\n' +
-                '训练负荷: ' + trainingLoad + '\n' +
-                '恢复评分: ' + recoveryScore + '\n' +
-                '疲劳累积: ' + fatigueAccumulation + '\n' +
-                '准备度评分: ' + readinessScore);
+            try {
+                // 收集表单数据
+                const form = document.getElementById('dailyLogForm');
+                const formData = new FormData(form);
+                
+                // 获取当前日期
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = (now.getMonth() + 1).toString().padStart(2, '0');
+                const day = now.getDate().toString().padStart(2, '0');
+                const today = `${year}-${month}-${day}`;
+                
+                // 收集训练动作详情
+                const exercises = [];
+                const exerciseRows = document.querySelectorAll('#trainingTableBody tr');
+                exerciseRows.forEach(row => {
+                    const inputs = row.querySelectorAll('input');
+                    if (inputs.length >= 5) {
+                        exercises.push({
+                            name: inputs[0].value || '',
+                            sets: parseInt(inputs[1].value) || 0,
+                            reps: parseInt(inputs[2].value) || 0,
+                            weight: parseFloat(inputs[3].value) || 0,
+                            rpe: parseInt(inputs[4].value) || 7
+                        });
+                    }
+                });
+                
+                // 获取训练类型（复选框）
+                const trainingTypes = [];
+                document.querySelectorAll('input[name="trainingType"]:checked').forEach(checkbox => {
+                    trainingTypes.push(checkbox.value);
+                });
+                
+                // 获取恢复活动（复选框）
+                const recoveryActivities = [];
+                document.querySelectorAll('input[name="recoveryActivity"]:checked').forEach(checkbox => {
+                    recoveryActivities.push(checkbox.value);
+                });
+                
+                // 构建API请求数据
+                const requestData = {
+                    user_id: 1, // 默认为用户1
+                    sleep: {
+                        date: today,
+                        sleep_start: formData.get('sleepStart') || '23:00',
+                        sleep_end: formData.get('sleepEnd') || '07:00',
+                        sleep_duration: parseFloat(formData.get('sleepDuration')) || 8.0,
+                        sleep_quality: parseInt(formData.get('sleepQuality')) || 7
+                    },
+                    energy: {
+                        date: today,
+                        morning_energy: parseInt(formData.get('morningEnergy')) || 7,
+                        midday_energy: parseInt(formData.get('middayEnergy')) || 6,
+                        evening_energy: parseInt(formData.get('eveningEnergy')) || 5
+                    },
+                    body: {
+                        date: today,
+                        weight: parseFloat(formData.get('weight')) || 55.2,
+                        body_fat: parseFloat(formData.get('bodyFat')) || 22.5,
+                        muscle_mass: parseFloat(formData.get('muscleMass')) || 22.0,
+                        water_content: parseFloat(formData.get('waterContent')) || 55.0
+                    },
+                    nutrition: {
+                        date: today,
+                        calories: parseInt(formData.get('calories')) || 1850,
+                        carbs: parseFloat(formData.get('carbs')) || 220,
+                        protein: parseFloat(formData.get('protein')) || 85,
+                        fat: parseFloat(formData.get('fat')) || 60,
+                        fiber: parseFloat(formData.get('fiber')) || 25
+                    },
+                    training: {
+                        date: today,
+                        training_types: trainingTypes,
+                        duration: parseInt(formData.get('trainingDuration')) || 60,
+                        rpe: parseInt(formData.get('rpe')) || 7,
+                        exercises: exercises
+                    },
+                    stress_recovery: {
+                        date: today,
+                        stress_level: parseInt(formData.get('stressLevel')) || 5,
+                        doms: parseInt(formData.get('doms')) || 3,
+                        recovery_feel: parseInt(formData.get('recoveryFeel')) || 8,
+                        recovery_activities: recoveryActivities
+                    },
+                    notes: formData.get('notes') || ''
+                };
+                
+                // 调用后端API
+                const response = await fetch('http://localhost:8000/api/daily-log', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(`记录已保存！\n\n训练负荷: ${result.calculated_values?.training_load || 'N/A'}\n恢复评分: ${result.calculated_values?.recovery_score || 'N/A'}\n疲劳累积: ${result.calculated_values?.fatigue_accumulation || 'N/A'}\n准备度评分: ${result.calculated_values?.readiness_score || 'N/A'}`);
+                } else {
+                    throw new Error(result.detail || '保存失败');
+                }
+                
+            } catch (error) {
+                console.error('保存失败:', error);
+                alert(`保存失败: ${error.message}\n\n请检查后端服务是否运行，或查看控制台获取详细信息。`);
+            } finally {
+                // 恢复按钮状态
+                if (submitButton) {
+                    submitButton.innerHTML = originalText;
+                    submitButton.disabled = false;
+                }
+            }
         }
     </script>
 </body>

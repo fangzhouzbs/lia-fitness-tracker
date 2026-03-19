@@ -276,11 +276,11 @@ async def save_daily_log(log: DailyLogComplete):
         (user_id, date, weight, body_fat, muscle_mass, water_content, training_types,
          sleep_duration, sleep_quality, sleep_start, sleep_end,
          morning_energy, midday_energy, evening_energy, avg_energy,
-         calories, carbs, protein, fat, fiber,
+         calories, carbs, protein, fat, fiber, training_duration, training_rpe,
          training_load, recovery_score, fatigue_accumulation, readiness_score,
          stress_level, doms, recovery_feel, recovery_activities, notes)
         VALUES 
-        (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
         
         # 将训练类型和恢复活动列表转换为JSON字符串
@@ -308,6 +308,8 @@ async def save_daily_log(log: DailyLogComplete):
             log.nutrition.protein,
             log.nutrition.fat,
             log.nutrition.fiber,
+            log.training.duration,
+            log.training.rpe,
             training_load,
             recovery_score,
             fatigue_accumulation,
@@ -433,8 +435,8 @@ async def get_daily_log_by_date(user_id: int, date: str):
             "training": {
                 "date": main_record['date'].strftime('%Y-%m-%d') if hasattr(main_record['date'], 'strftime') else main_record['date'],
                 "training_types": training_types,
-                "duration": main_record.get('training_load', 0) > 0 and 60 or 0,  # 简化，从训练负荷推断时长
-                "rpe": main_record.get('training_load', 0) > 0 and 7 or 0,  # 简化，默认7
+                "duration": main_record.get('training_duration') or 0,  # 训练时长（分钟）
+                "rpe": main_record.get('training_rpe') or 7,  # RPE（自觉劳累程度）
                 "exercises": exercises
             },
             "stress_recovery": {

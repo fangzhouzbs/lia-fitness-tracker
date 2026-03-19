@@ -58,6 +58,10 @@ CREATE TABLE IF NOT EXISTS daily_metrics (
     fat DECIMAL(6,1),  -- g
     fiber DECIMAL(6,1),  -- g
     
+    -- 训练参数
+    training_duration INT,  -- 分钟
+    training_rpe INT,       -- 1-10
+    
     -- 计算指标
     training_load INT,  -- 训练负荷 = Sets × Reps × Weight × RPE
     recovery_score DECIMAL(4,1),  -- 恢复评分
@@ -221,3 +225,7 @@ ALTER TABLE daily_metrics ADD COLUMN training_types JSON AFTER water_content;
 
 -- 添加恢复活动字段到每日指标表（简化，避免关联表复杂性）
 ALTER TABLE daily_metrics ADD COLUMN recovery_activities JSON AFTER recovery_feel;
+
+-- 添加训练时长和RPE字段（如不存在）
+ALTER TABLE daily_metrics ADD COLUMN IF NOT EXISTS training_duration INT AFTER fiber;
+ALTER TABLE daily_metrics ADD COLUMN IF NOT EXISTS training_rpe INT AFTER training_duration;

@@ -482,7 +482,7 @@
         async function loadDailyLog(date) {
             try {
                 const userId = 1; // 默认用户ID
-                const response = await fetch(`http://localhost:8000/api/daily-log/${userId}/${date}`);
+                const response = await fetch(`http://122.36.36.178:6868/api/daily-log/${userId}/${date}`);
                 const result = await response.json();
                 
                 if (response.ok && result.data) {
@@ -768,7 +768,7 @@
                 };
                 
                 // 调用后端API
-                const response = await fetch('http://localhost:8000/api/daily-log', {
+                const response = await fetch('http://122.36.36.178:6868/api/daily-log', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

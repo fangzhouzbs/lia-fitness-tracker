@@ -416,14 +416,23 @@
             setupDateButtons();
         });
         
-        // 设置动态日期按钮
+                // 设置动态日期按钮
         function setupDateButtons() {
+            console.log('设置动态日期按钮...');
             const now = new Date();
-            const buttonContainer = document.querySelector('.flex.space-x-2');
-            if (!buttonContainer) return;
+            // 更具体的选择器 - 日期选择器中的按钮
+            const buttonContainer = document.querySelector('.dashboard-card .flex.space-x-2');
+            if (!buttonContainer) {
+                console.error('找不到按钮容器');
+                return;
+            }
             
             const buttons = buttonContainer.querySelectorAll('button');
-            if (buttons.length !== 4) return;
+            console.log(`找到 ${buttons.length} 个按钮`);
+            if (buttons.length !== 4) {
+                console.error(`预期4个按钮，但找到 ${buttons.length} 个`);
+                return;
+            }
             
             // 日期数组：今天、昨天、前天、大前天
             const dates = [];
@@ -438,51 +447,60 @@
             
             buttons.forEach((button, index) => {
                 const date = dates[index];
-                // 更新按钮文本
+                let buttonText = '';
                 if (index < 2) {
                     // 今天和昨天保持中文
-                    button.textContent = buttonTexts[index];
+                    buttonText = buttonTexts[index];
                 } else {
                     // 其他显示月/日格式
                     const month = date.getMonth() + 1;
                     const day = date.getDate();
-                    button.textContent = `${month}/${day}`;
+                    buttonText = `${month}/${day}`;
                 }
+                
+                // 更新按钮文本
+                button.textContent = buttonText;
                 
                 // 设置日期数据属性
                 const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD
                 button.setAttribute('data-date', dateStr);
-                
-                // 绑定点击事件（移除现有监听器避免重复）
-                button.replaceWith(button.cloneNode(true));
+                console.log(`按钮 ${index}: ${buttonText} (${dateStr})`);
             });
             
-            // 重新获取按钮（因为被替换了）
-            const newButtons = buttonContainer.querySelectorAll('button');
-            newButtons.forEach((button, index) => {
-                button.addEventListener('click', async function() {
+            // 移除已有的点击事件监听器，然后重新添加
+            buttons.forEach((button, index) => {
+                // 创建新的监听器
+                const clickHandler = async function() {
                     const date = this.getAttribute('data-date');
+                    console.log(`点击按钮: ${this.textContent}, 日期: ${date}`);
                     if (date) {
                         await loadDailyLog(date);
                     }
-                });
+                };
                 
-                // 高亮今天按钮
+                // 移除原有事件监听器（通过复制按钮）
+                const newButton = button.cloneNode(true);
+                button.parentNode.replaceChild(newButton, button);
+                newButton.addEventListener('click', clickHandler);
+                
+                // 设置高亮
                 if (index === 0) {
-                    button.classList.remove('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
-                    button.classList.add('bg-blue-600', 'text-white');
+                    newButton.classList.remove('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+                    newButton.classList.add('bg-blue-600', 'text-white');
                 } else {
-                    button.classList.remove('bg-blue-600', 'text-white');
-                    button.classList.add('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+                    newButton.classList.remove('bg-blue-600', 'text-white');
+                    newButton.classList.add('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
                 }
             });
+            
+            console.log('日期按钮设置完成');
         }
-        
+
         // 从API加载指定日期的数据并填充表单
         async function loadDailyLog(date) {
             try {
                 const userId = 1; // 默认用户ID
-                const response = await fetch(`http://122.36.36.178:6868/api/daily-log/${userId}/${date}`);
+                const response = await fetch(`http://121.36.36.178:6868/api/daily-log/${userId}/${date}`);
                 const result = await response.json();
                 
                 if (response.ok && result.data) {
@@ -768,7 +786,7 @@
                 };
                 
                 // 调用后端API
-                const response = await fetch('http://122.36.36.178:6868/api/daily-log', {
+                const response = await fetch('http://121.36.36.178:6868/api/daily-log', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

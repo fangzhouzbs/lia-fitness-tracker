@@ -31,7 +31,7 @@ DB_CONFIG = {
     "port": int(os.getenv("DB_PORT", 3306)),
     "user": os.getenv("DB_USER", "lia_user"),
     "password": os.getenv("DB_PASSWORD", "LiaFit2024!"),
-    "database": os.getenv("DB_NAME", "lea_fitness"),
+    "database": os.getenv("DB_NAME", "lia_fitness"),
     "pool_name": "lea_pool",
     "pool_size": 5
 }
@@ -240,7 +240,7 @@ async def health_check():
         return {"status": "error", "message": str(e)}
 
 
-@app.post("/api/daily-log")
+@app.post("/daily-log")
 async def save_daily_log(log: DailyLogComplete):
     """
     保存每日记录
@@ -361,7 +361,7 @@ async def save_daily_log(log: DailyLogComplete):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/daily-log/{user_id}/{date}")
+@app.get("/daily-log/{user_id}/{date}")
 async def get_daily_log_by_date(user_id: int, date: str):
     """获取特定日期的完整每日记录"""
     try:
@@ -468,7 +468,7 @@ async def get_daily_log_by_date(user_id: int, date: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/daily-log/{user_id}")
+@app.get("/daily-log/{user_id}")
 async def get_daily_logs(user_id: int, start_date: str = None, end_date: str = None):
     """获取每日记录"""
     try:
@@ -502,7 +502,7 @@ async def get_daily_logs(user_id: int, start_date: str = None, end_date: str = N
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/analysis/trends/{user_id}")
+@app.get("/analysis/trends/{user_id}")
 async def get_trends(user_id: int, days: int = 14):
     """获取趋势分析数据"""
     try:
@@ -533,7 +533,7 @@ async def get_trends(user_id: int, days: int = 14):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/insights/{user_id}")
+@app.get("/insights/{user_id}")
 async def get_insights(user_id: int):
     """获取AI洞察分析"""
     try:
@@ -596,7 +596,7 @@ async def get_insights(user_id: int):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/dashboard/{user_id}")
+@app.get("/dashboard/{user_id}")
 async def get_dashboard_data(user_id: int, days: int = 7):
     """获取仪表板数据"""
     try:
@@ -675,7 +675,7 @@ async def get_dashboard_data(user_id: int, days: int = 7):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/analysis/energy/{user_id}")
+@app.get("/analysis/energy/{user_id}")
 async def get_energy_analysis(user_id: int, days: int = 30):
     """获取能量水平分析"""
     try:
@@ -713,7 +713,7 @@ async def get_energy_analysis(user_id: int, days: int = 30):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/analysis/sleep/{user_id}")
+@app.get("/analysis/sleep/{user_id}")
 async def get_sleep_analysis(user_id: int, days: int = 30):
     """获取睡眠分析"""
     try:
@@ -750,7 +750,7 @@ async def get_sleep_analysis(user_id: int, days: int = 30):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/analysis/training/{user_id}")
+@app.get("/analysis/training/{user_id}")
 async def get_training_analysis(user_id: int, days: int = 30):
     """获取训练分析"""
     try:
@@ -795,7 +795,7 @@ async def get_training_analysis(user_id: int, days: int = 30):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/analysis/nutrition/{user_id}")
+@app.get("/analysis/nutrition/{user_id}")
 async def get_nutrition_analysis(user_id: int, days: int = 30):
     """获取营养分析"""
     try:
@@ -840,7 +840,7 @@ async def get_nutrition_analysis(user_id: int, days: int = 30):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/analysis/stress/{user_id}")
+@app.get("/analysis/stress/{user_id}")
 async def get_stress_analysis(user_id: int, days: int = 30):
     """获取压力分析"""
     try:
@@ -883,7 +883,7 @@ async def get_stress_analysis(user_id: int, days: int = 30):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/analysis/weight/{user_id}")
+@app.get("/analysis/weight/{user_id}")
 async def get_weight_analysis(user_id: int, days: int = 90):
     """获取体重分析"""
     try:
@@ -930,4 +930,4 @@ async def get_weight_analysis(user_id: int, days: int = 90):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=6868)
+    uvicorn.run(app, host="0.0.0.0", port=8000)

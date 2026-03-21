@@ -556,6 +556,7 @@
         // ==================== 页面加载后初始化 ====================
         document.addEventListener('DOMContentLoaded', async function() {
             setCurrentDate();
+            initRangeDisplays(); // 确保range控件的标签与滑块值同步
             setupDateButtons();
             setupSleepTimeCalculators(); // 启用睡眠时间自动计算
             
@@ -864,6 +865,18 @@
             const element = document.querySelector(`[name="${name}"]`);
             if (element && value !== null && value !== undefined) {
                 element.value = value;
+                
+                // 如果是range类型，需要更新旁边的显示标签
+                if (element.type === 'range') {
+                    // 直接更新旁边的span元素（假设格式：<input range><span>显示值</span>）
+                    const nextSibling = element.nextElementSibling;
+                    if (nextSibling && typeof nextSibling.textContent !== 'undefined') {
+                        nextSibling.textContent = value;
+                    }
+                    
+                    // 也可以触发input事件以确保oninput处理器执行
+                    // 但不直接触发，因为可能引起循环或其他副作用
+                }
             }
         }
         
@@ -873,6 +886,16 @@
             if (element && value !== null && value !== undefined) {
                 element.value = value;
             }
+        }
+        
+        // 初始化所有range控件的显示标签（确保标签与滑块值同步）
+        function initRangeDisplays() {
+            document.querySelectorAll('input[type="range"]').forEach(range => {
+                const nextSibling = range.nextElementSibling;
+                if (nextSibling && typeof nextSibling.textContent !== 'undefined') {
+                    nextSibling.textContent = range.value;
+                }
+            });
         }
         
         // 清空表单以准备新建记录

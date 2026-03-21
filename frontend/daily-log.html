@@ -558,6 +558,7 @@
         document.addEventListener('DOMContentLoaded', async function() {
             setCurrentDate();
             setupDateButtons();
+            setupSleepTimeCalculators(); // 启用睡眠时间自动计算
             
             // 页面加载时自动加载今天的数据
             try {
@@ -756,10 +757,30 @@
         function fillFormWithData(data) {
             // 睡眠数据
             if (data.sleep) {
+                // 重置手动修改标志（从数据库加载，视为未手动修改）
+                sleepDurationManuallyModified = false;
+                
                 setInputValue('sleepStart', data.sleep.sleep_start);
                 setInputValue('sleepEnd', data.sleep.sleep_end);
                 setInputValue('sleepDuration', data.sleep.sleep_duration);
                 setInputValue('sleepQuality', data.sleep.sleep_quality);
+                
+                // 检查时间格式，确保是HH:MM格式（去除可能的秒部分）
+                const startInput = document.querySelector('input[name="sleepStart"]');
+                const endInput = document.querySelector('input[name="sleepEnd"]');
+                
+                if (startInput && startInput.value.includes(':')) {
+                    // 如果是HH:MM:SS格式，只取前5个字符
+                    if (startInput.value.length > 5) {
+                        startInput.value = startInput.value.substring(0, 5);
+                    }
+                }
+                
+                if (endInput && endInput.value.includes(':')) {
+                    if (endInput.value.length > 5) {
+                        endInput.value = endInput.value.substring(0, 5);
+                    }
+                }
             }
             
             // 能量数据
@@ -905,6 +926,98 @@
                 <td class="py-2"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
             `;
             tbody.appendChild(row);
+        }
+        
+        // ==================== 睡眠时间自动计算功能 ====================
+        let sleepDurationManuallyModified = false;
+        
+        // 计算两个时间之间的小时差（考虑跨夜情况）
+        function calculateSleepDuration(startTime, endTime) {
+            if (!startTime || !endTime) return null;
+            
+            // 将HH:MM格式转换为分钟数
+            const [startHours, startMinutes] = startTime.split(':').map(Number);
+            const [endHours, endMinutes] = endTime.split(':').map(Number);
+            
+            let startInMinutes = startHours * 60 + startMinutes;
+            let endInMinutes = endHours * 60 + endMinutes;
+            
+            // 处理跨夜情况（入睡时间>起床时间，比如23:00入睡，07:00起床）
+            if (endInMinutes <= startInMinutes) {
+                endInMinutes += 24 * 60; // 加上一天
+            }
+            
+            const durationInMinutes = endInMinutes - startInMinutes;
+            const durationInHours = durationInMinutes / 60;
+            
+            // 四舍五入到1位小数
+            return Math.round(durationInHours * 10) / 10;
+        }
+        
+        // 自动计算睡眠时长并更新字段
+        function updateSleepDuration() {
+            const startInput = document.querySelector('input[name="sleepStart"]');
+            const endInput = document.querySelector('input[name="sleepEnd"]');
+            const durationInput = document.querySelector('input[name="sleepDuration"]');
+            
+            if (!startInput || !endInput || !durationInput) return;
+            
+            const startTime = startInput.value;
+            const endTime = endInput.value;
+            const currentDuration = parseFloat(durationInput.value) || 0;
+            
+            // 如果睡眠时长字段为空或为0，或者用户没有手动修改过，才自动计算
+            if (!sleepDurationManuallyModified || currentDuration === 0) {
+                // 两个时间都填写了才计算
+                if (startTime && endTime) {
+                    const duration = calculateSleepDuration(startTime, endTime);
+                    if (duration !== null) {
+                        durationInput.value = duration;
+                    }
+                }
+            }
+        }
+        
+        // 设置睡眠时间计算事件监听器
+        function setupSleepTimeCalculators() {
+            const startInput = document.querySelector('input[name="sleepStart"]');
+            const endInput = document.querySelector('input[name="sleepEnd"]');
+            const durationInput = document.querySelector('input[name="sleepDuration"]');
+            
+            if (!startInput || !endInput || !durationInput) return;
+            
+            // 监听入睡时间和起床时间变化
+            startInput.addEventListener('change', updateSleepDuration);
+            startInput.addEventListener('input', updateSleepDuration);
+            endInput.addEventListener('change', updateSleepDuration);
+            endInput.addEventListener('input', updateSleepDuration);
+            
+            // 监听睡眠时长手动修改
+            durationInput.addEventListener('change', function() {
+                const currentValue = parseFloat(this.value) || 0;
+                if (currentValue === 0) {
+                    // 如果清除了值，重置标志（允许自动计算）
+                    sleepDurationManuallyModified = false;
+                    updateSleepDuration();
+                } else {
+                    sleepDurationManuallyModified = true;
+                }
+            });
+            durationInput.addEventListener('input', function() {
+                const currentValue = parseFloat(this.value) || 0;
+                if (currentValue === 0) {
+                    // 如果清除了值，重置标志（允许自动计算）
+                    sleepDurationManuallyModified = false;
+                    updateSleepDuration();
+                } else {
+                    sleepDurationManuallyModified = true;
+                }
+            });
+            
+            // 初始计算一次
+            updateSleepDuration();
+            
+            console.log('睡眠时间自动计算功能已启用');
         }
         // ==================== Auto-save functionality ====================
         const AUTO_SAVE_KEY = 'lea-fitness-daily-log-draft';

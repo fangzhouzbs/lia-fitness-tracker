@@ -558,7 +558,7 @@
         async function fetchDashboardData() {
             try {
                 const userId = 1; // 默认用户ID
-                const response = await fetch(`http://122.36.36.178:6868/api/dashboard/${userId}`);
+                const response = await fetch(`http://121.36.36.178:6868/api/dashboard/${userId}`);
                 const result = await response.json();
                 
                 if (response.ok && result.status === "success") {

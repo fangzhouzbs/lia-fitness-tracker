@@ -687,6 +687,204 @@
             `;
             tbody.appendChild(row);
         }
+        // ==================== Auto-save functionality ====================
+        const AUTO_SAVE_KEY = 'lea-fitness-daily-log-draft';
+        let autoSaveTimeout = null;
+        
+        // Save current form state to localStorage
+        function autoSaveForm() {
+            try {
+                const formData = {};
+                // Collect all input values
+                const inputs = document.querySelectorAll('#dailyLogForm input, #dailyLogForm textarea, #dailyLogForm select');
+                inputs.forEach(input => {
+                    if (input.name) {
+                        if (input.type === 'checkbox') {
+                            // For checkboxes with same name (multiple), store array
+                            if (input.name.endsWith('Type') || input.name.endsWith('Activity')) {
+                                if (!formData[input.name]) formData[input.name] = [];
+                                if (input.checked) formData[input.name].push(input.value);
+                            } else {
+                                formData[input.name] = input.checked;
+                            }
+                        } else if (input.type === 'radio') {
+                            if (input.checked) formData[input.name] = input.value;
+                        } else {
+                            formData[input.name] = input.value;
+                        }
+                    }
+                });
+                
+                // Special handling for dynamic training rows
+                const exercises = [];
+                const exerciseRows = document.querySelectorAll('#trainingTableBody tr');
+                exerciseRows.forEach(row => {
+                    const inputs = row.querySelectorAll('input');
+                    if (inputs.length >= 5) {
+                        exercises.push({
+                            name: inputs[0].value || '',
+                            sets: parseInt(inputs[1].value) || 0,
+                            reps: parseInt(inputs[2].value) || 0,
+                            weight: parseFloat(inputs[3].value) || 0,
+                            rpe: parseInt(inputs[4].value) || 7
+                        });
+                    }
+                });
+                formData.exercises = exercises;
+                
+                // Save to localStorage with timestamp
+                const autoSaveData = {
+                    timestamp: new Date().toISOString(),
+                    data: formData
+                };
+                localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(autoSaveData));
+                console.log('Auto-saved form data');
+            } catch (err) {
+                console.error('Auto-save failed:', err);
+            }
+        }
+        
+        // Load auto-saved data from localStorage
+        function loadAutoSave() {
+            try {
+                const saved = localStorage.getItem(AUTO_SAVE_KEY);
+                if (!saved) return false;
+                
+                const autoSaveData = JSON.parse(saved);
+                const formData = autoSaveData.data;
+                
+                console.log('Loading auto-saved data from', autoSaveData.timestamp);
+                
+                // Restore simple inputs
+                Object.keys(formData).forEach(key => {
+                    if (key === 'exercises') return; // handled separately
+                    
+                    const elements = document.querySelectorAll(`[name="${key}"]`);
+                    if (elements.length === 0) return;
+                    
+                    if (Array.isArray(formData[key])) {
+                        // Checkbox group
+                        elements.forEach(el => {
+                            el.checked = formData[key].includes(el.value);
+                        });
+                    } else if (typeof formData[key] === 'boolean') {
+                        // Single checkbox
+                        elements.forEach(el => {
+                            el.checked = formData[key];
+                        });
+                    } else {
+                        // Regular input
+                        elements.forEach(el => {
+                            el.value = formData[key];
+                        });
+                    }
+                });
+                
+                // Restore training exercises
+                if (formData.exercises && Array.isArray(formData.exercises)) {
+                    const tbody = document.getElementById('trainingTableBody');
+                    if (tbody) {
+                        tbody.innerHTML = '';
+                        formData.exercises.forEach(exercise => {
+                            const row = document.createElement('tr');
+                            row.className = 'border-b';
+                            row.innerHTML = `
+                                <td class="py-2"><input type="text" class="form-input" value="${exercise.name || ''}" placeholder="动作名称"></td>
+                                <td class="py-2"><input type="number" class="form-input" value="${exercise.sets || 0}" style="width:60px"></td>
+                                <td class="py-2"><input type="number" class="form-input" value="${exercise.reps || 0}" style="width:60px"></td>
+                                <td class="py-2"><input type="number" class="form-input" value="${exercise.weight || 0}" style="width:70px"></td>
+                                <td class="py-2"><input type="number" class="form-input" value="${exercise.rpe || 7}" style="width:60px"></td>
+                                <td class="py-2"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                }
+                
+                return true;
+            } catch (err) {
+                console.error('Load auto-save failed:', err);
+                return false;
+            }
+        }
+        
+        // Clear auto-saved data (call after successful submit)
+        function clearAutoSave() {
+            localStorage.removeItem(AUTO_SAVE_KEY);
+            console.log('Auto-save data cleared');
+        }
+        
+        // Debounced auto-save - saves after user stops typing for 1.5 seconds
+        function debouncedAutoSave() {
+            if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+            autoSaveTimeout = setTimeout(autoSaveForm, 1500);
+        }
+        
+        // Setup auto-save event listeners
+        function setupAutoSaveListeners() {
+            const form = document.getElementById('dailyLogForm');
+            if (!form) return;
+            
+            // Listen to all input events
+            form.addEventListener('input', debouncedAutoSave);
+            form.addEventListener('change', debouncedAutoSave);
+            
+            // Also listen to training table changes (since rows are added dynamically)
+            const observer = new MutationObserver(debouncedAutoSave);
+            const trainingTable = document.getElementById('trainingTableBody');
+            if (trainingTable) {
+                observer.observe(trainingTable, { childList: true, subtree: true, characterData: true });
+            }
+            
+            // Clear auto-save when form is successfully submitted
+            form.addEventListener('submit', async function(event) {
+                // This will be called before saveDailyLog, but we need to clear after successful save
+                // We'll hook into saveDailyLog to clear on success
+            });
+            
+            console.log('Auto-save listeners installed');
+        }
+        
+        // Load auto-saved data on page load, but only if there's no data already loaded from server
+        // This ensures draft data is restored only when starting fresh
+        window.addEventListener('load', function() {
+            // Check if we should load auto-save (only if form is mostly empty)
+            const hasData = document.querySelector('input[name="weight"]').value.length > 0;
+            if (!hasData) {
+                const loaded = loadAutoSave();
+                if (loaded) {
+                    console.log('Auto-save data restored');
+                    // Show a notification
+                    const notification = document.createElement('div');
+                    notification.className = 'fixed bottom-4 right-4 bg-blue-500 text-white p-3 rounded-lg shadow-lg text-sm';
+                    notification.innerHTML = '<i class="fas fa-history mr-2"></i>恢复未保存的草稿';
+                    document.body.appendChild(notification);
+                    setTimeout(() => notification.remove(), 3000);
+                }
+            }
+            
+            setupAutoSaveListeners();
+        });
+        
+        // Modify saveDailyLog to clear auto-save on success
+        // We'll wrap the original saveDailyLog
+        const originalSaveDailyLog = window.saveDailyLog;
+        if (typeof originalSaveDailyLog === 'function') {
+            window.saveDailyLog = async function(event) {
+                event.preventDefault();
+                try {
+                    // Call original function but catch result
+                    await originalSaveDailyLog.call(this, event);
+                    // If successful, clear auto-save
+                    clearAutoSave();
+                } catch (error) {
+                    console.error('Save failed, keeping auto-save:', error);
+                    throw error;
+                }
+            };
+        }
+        // ==================== End Auto-save ====================
+    
 
         async function saveDailyLog(event) {
             event.preventDefault();
@@ -773,6 +971,8 @@
                         training_types: trainingTypes,
                         duration: parseInt(formData.get('trainingDuration')) || 60,
                         rpe: parseInt(formData.get('rpe')) || 7,
+                        sets: parseInt(formData.get('sets')) || 0,
+                        reps: parseInt(formData.get('reps')) || 0,
                         exercises: exercises
                     },
                     stress_recovery: {

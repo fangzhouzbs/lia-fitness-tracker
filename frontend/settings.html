@@ -281,5 +281,244 @@
             </div>
         </main>
     </div>
+    
+    <!-- 设置持久化脚本 -->
+    <script>
+        // ==================== 设置持久化模块 ====================
+        const SettingsManager = {
+            STORAGE_KEY: 'lea-fitness-settings-v1',
+            
+            // 获取输入的稳定标识符
+            getInputKey(input) {
+                // 尝试找到关联的label
+                let label = null;
+                const id = input.id;
+                if (id) {
+                    label = document.querySelector(`label[for="${id}"]`);
+                }
+                if (!label) {
+                    // 查找前面的label元素
+                    label = input.previousElementSibling;
+                    while (label && label.tagName !== 'LABEL') {
+                        label = label.previousElementSibling;
+                    }
+                }
+                if (!label) {
+                    // 查找父容器中的label
+                    const parent = input.closest('div');
+                    if (parent) {
+                        label = parent.querySelector('label');
+                    }
+                }
+                
+                if (label && label.textContent) {
+                    // 清理label文本作为键
+                    return label.textContent.trim().replace(/[()%/.\s]/g, '_').replace(/[_\s]+/g, '_').toLowerCase();
+                }
+                
+                // 使用name或id
+                if (input.name) return input.name;
+                if (input.id) return input.id;
+                
+                // 最后使用类CSS选择器路径
+                let path = [];
+                let element = input;
+                for (let i = 0; i < 5 && element && element !== document.body; i++) {
+                    const tag = element.tagName.toLowerCase();
+                    const cls = element.className ? '.' + element.className.split(' ')[0] : '';
+                    path.unshift(tag + cls);
+                    element = element.parentElement;
+                }
+                return path.join('_');
+            },
+            
+            // 收集所有设置
+            collectAllSettings() {
+                const settings = {};
+                const inputs = document.querySelectorAll('input, select, textarea');
+                
+                inputs.forEach((input, index) => {
+                    const key = this.getInputKey(input);
+                    if (key) {
+                        if (input.type === 'checkbox' || input.type === 'radio') {
+                            settings[key] = input.checked;
+                        } else {
+                            settings[key] = input.value;
+                        }
+                    }
+                });
+                
+                return settings;
+            },
+            
+            // 应用设置到表单
+            applySettings(settings) {
+                const inputs = document.querySelectorAll('input, select, textarea');
+                
+                inputs.forEach(input => {
+                    const key = this.getInputKey(input);
+                    if (key && settings.hasOwnProperty(key)) {
+                        const value = settings[key];
+                        if (input.type === 'checkbox' || input.type === 'radio') {
+                            input.checked = Boolean(value);
+                        } else {
+                            input.value = value;
+                        }
+                    }
+                });
+            },
+            
+            // 保存到localStorage
+            saveToLocalStorage() {
+                const settings = this.collectAllSettings();
+                const data = {
+                    timestamp: new Date().toISOString(),
+                    settings: settings
+                };
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+                console.log('设置已保存到本地存储', settings);
+                return true;
+            },
+            
+            // 从localStorage加载
+            loadFromLocalStorage() {
+                const saved = localStorage.getItem(this.STORAGE_KEY);
+                if (!saved) return false;
+                
+                try {
+                    const data = JSON.parse(saved);
+                    this.applySettings(data.settings);
+                    console.log('设置已从本地存储恢复', data.settings);
+                    return true;
+                } catch (e) {
+                    console.error('加载设置失败:', e);
+                    return false;
+                }
+            },
+            
+            // 保存到服务器（预留接口）
+            async saveToServer() {
+                const settings = this.collectAllSettings();
+                try {
+                    const response = await fetch('/api/settings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(settings)
+                    });
+                    if (response.ok) {
+                        console.log('设置已保存到服务器');
+                        return true;
+                    }
+                    console.warn('服务器保存失败，降级到本地存储');
+                    return false;
+                } catch (error) {
+                    console.warn('服务器不可用，使用本地存储:', error);
+                    return false;
+                }
+            },
+            
+            // 从服务器加载（预留接口）
+            async loadFromServer() {
+                try {
+                    const response = await fetch('/api/settings');
+                    if (response.ok) {
+                        const settings = await response.json();
+                        this.applySettings(settings);
+                        console.log('设置已从服务器加载');
+                        return true;
+                    }
+                    return false;
+                } catch (error) {
+                    console.warn('从服务器加载失败:', error);
+                    return false;
+                }
+            },
+            
+            // 主要保存方法（优先服务器，降级本地）
+            async saveSettings() {
+                const serverSuccess = await this.saveToServer();
+                if (!serverSuccess) {
+                    this.saveToLocalStorage();
+                    this.showNotification('设置已保存到本地（服务器不可用）', 'info');
+                } else {
+                    this.saveToLocalStorage(); // 也保存到本地作为缓存
+                    this.showNotification('设置已保存', 'success');
+                }
+            },
+            
+            // 加载设置（优先服务器，降级本地）
+            async loadSettings() {
+                const serverLoaded = await this.loadFromServer();
+                if (!serverLoaded) {
+                    const localLoaded = this.loadFromLocalStorage();
+                    if (localLoaded) {
+                        this.showNotification('设置已从本地存储恢复', 'info');
+                    }
+                }
+            },
+            
+            // 显示通知
+            showNotification(message, type = 'info') {
+                // 创建通知元素
+                const notification = document.createElement('div');
+                notification.className = `fixed bottom-4 right-4 p-4 rounded-lg shadow-lg text-white z-50 transition-all duration-300 ${type === 'success' ? 'bg-green-500' : 'bg-blue-500'}`;
+                notification.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} mr-2"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                document.body.appendChild(notification);
+                
+                // 3秒后移除
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            },
+            
+            // 初始化
+            init() {
+                console.log('设置管理器初始化');
+                
+                // 页面加载时恢复设置
+                window.addEventListener('load', () => {
+                    setTimeout(() => this.loadSettings(), 100);
+                });
+                
+                // 绑定保存按钮
+                const saveButtons = document.querySelectorAll('button');
+                saveButtons.forEach(button => {
+                    if (button.textContent.includes('保存修改') || button.textContent.includes('保存设置')) {
+                        button.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.saveSettings();
+                        });
+                    }
+                });
+                
+                // 自动保存防丢失
+                let saveTimeout;
+                const autoSave = () => {
+                    clearTimeout(saveTimeout);
+                    saveTimeout = setTimeout(() => {
+                        this.saveToLocalStorage();
+                    }, 2000);
+                };
+                
+                document.querySelectorAll('input, select, textarea').forEach(input => {
+                    input.addEventListener('input', autoSave);
+                    input.addEventListener('change', autoSave);
+                });
+                
+                console.log('设置管理器已初始化完成');
+            }
+        };
+        
+        // 初始化设置管理器
+        document.addEventListener('DOMContentLoaded', () => {
+            SettingsManager.init();
+        });
+    </script>
 </body>
 </html>

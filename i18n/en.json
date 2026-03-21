@@ -1,0 +1,150 @@
+{
+  "app": {
+    "name": "Lea Fitness",
+    "subtitle": "Personal Athlete Analytics Platform",
+    "copyright": "2026 Lea Fitness. All rights reserved."
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "confirm": "Confirm",
+    "close": "Close",
+    "search": "Search",
+    "filter": "Filter",
+    "language": "Language",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{days} days ago"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "dailyLog": "Daily Log",
+    "analytics": "Analytics",
+    "insights": "Insights",
+    "history": "History",
+    "settings": "Settings",
+    "quickAnalysis": "Quick Analysis",
+    "weightTrend": "Weight Trend",
+    "energyAnalysis": "Energy Analysis",
+    "sleepReport": "Sleep Report",
+    "nutritionBalance": "Nutrition Balance",
+    "trainingLoad": "Training Load",
+    "stressManagement": "Stress Management"
+  },
+  "user": {
+    "name": "Léa Zhang",
+    "role": "Personal Athlete",
+    "todayRecord": "Today's Record",
+    "continuousDays": "Continuous Days",
+    "completed": "Completed"
+  },
+  "dailyLog": {
+    "title": "Daily Log",
+    "subtitle": "Record today's exercise, diet, sleep, and body data",
+    "currentDate": "{weekday}, {month}/{day}/{year}",
+    "dateSelector": "Date Selector",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "dayBeforeYesterday": "Day Before Yesterday",
+    "threeDaysAgo": "Three Days Ago",
+    "sleep": "Sleep",
+    "energy": "Energy Level",
+    "bodyMetrics": "Body Metrics",
+    "nutrition": "Nutrition",
+    "training": "Training",
+    "stressRecovery": "Stress & Recovery",
+    "notes": "Notes",
+    "saveRecord": "Save Record",
+    "cancelChanges": "Discard Changes"
+  },
+  "sleep": {
+    "title": "Sleep Record",
+    "sleepStart": "Sleep Start",
+    "sleepEnd": "Wake Up Time",
+    "sleepDuration": "Sleep Duration (hours)",
+    "sleepQuality": "Sleep Quality (1-10)",
+    "qualityHint": "1=Very Poor, 10=Excellent"
+  },
+  "energy": {
+    "title": "Energy Level",
+    "morningEnergy": "Morning Energy (1-10)",
+    "middayEnergy": "Midday Energy (1-10)",
+    "eveningEnergy": "Evening Energy (1-10)",
+    "energyHint": "Rate based on your actual feeling"
+  },
+  "body": {
+    "title": "Body Metrics",
+    "weight": "Weight (kg)",
+    "bodyFat": "Body Fat (%)",
+    "muscleMass": "Muscle Mass (kg)",
+    "waterContent": "Water Content (%)"
+  },
+  "nutrition": {
+    "title": "Nutrition Intake",
+    "calories": "Total Calories (kcal)",
+    "carbs": "Carbohydrates (g)",
+    "protein": "Protein (g)",
+    "fat": "Fat (g)",
+    "fiber": "Dietary Fiber (g)"
+  },
+  "training": {
+    "title": "Training Record",
+    "trainingType": "Training Type",
+    "strength": "Strength Training",
+    "cardio": "Cardio",
+    "hiit": "HIIT",
+    "stretching": "Stretching",
+    "yoga": "Yoga/Pilates",
+    "duration": "Duration (minutes)",
+    "rpe": "Perceived Exertion RPE (1-10)",
+    "rpeHint": "1=Very Easy, 10=Maximum Effort",
+    "exercises": "Exercises",
+    "exerciseName": "Exercise Name",
+    "sets": "Sets",
+    "reps": "Reps",
+    "weight": "Weight (kg)",
+    "exerciseRpe": "Exercise RPE",
+    "addExercise": "+ Add Exercise"
+  },
+  "stressRecovery": {
+    "title": "Stress & Recovery",
+    "stressLevel": "Stress Level (1-10)",
+    "doms": "Muscle Soreness (1-10)",
+    "recoveryFeel": "Recovery Feeling (1-10)",
+    "recoveryActivities": "Recovery Activities",
+    "foamRolling": "Foam Rolling",
+    "stretching": "Stretching",
+    "coldShower": "Cold Shower",
+    "sleepExtra": "Extra Sleep",
+    "meditation": "Meditation",
+    "massage": "Massage"
+  },
+  "messages": {
+    "saveSuccess": "Record saved successfully!",
+    "saveError": "Save failed, please try again",
+    "loadError": "Failed to load data",
+    "deleteConfirm": "Confirm deletion?",
+    "requiredField": "This field is required",
+    "dataLoaded": "Data loaded successfully!",
+    "noData": "No data for this date",
+    "networkError": "Network connection failed"
+  },
+  "buttons": {
+    "save": "Save Record",
+    "cancel": "Discard Changes",
+    "addRow": "Add Row",
+    "delete": "Delete",
+    "toggleLanguage": "Toggle Language"
+  },
+  "validation": {
+    "required": "Required field",
+    "numberRange": "Please enter a number between {min} and {max}",
+    "positive": "Please enter a positive number"
+  }
+}

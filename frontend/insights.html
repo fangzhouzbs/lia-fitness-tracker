@@ -329,5 +329,124 @@
             </div>
         </main>
     </div>
+    
+    <!-- 洞察页面下拉框持久化脚本 -->
+    <script>
+        class InsightsPersistence {
+            constructor() {
+                this.STORAGE_KEY = 'lea-fitness-insights-selection-v1';
+                this.selectElement = null;
+            }
+            
+            // 获取选择元素
+            getSelectElement() {
+                if (!this.selectElement) {
+                    this.selectElement = document.querySelector('main select');
+                }
+                return this.selectElement;
+            }
+            
+            // 保存选择
+            saveSelection() {
+                const select = this.getSelectElement();
+                if (!select) return false;
+                
+                const data = {
+                    timestamp: new Date().toISOString(),
+                    selectedValue: select.value,
+                    selectedText: select.options[select.selectedIndex].text
+                };
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+                console.log('洞察选择已保存:', data);
+                return true;
+            }
+            
+            // 加载选择
+            loadSelection() {
+                const saved = localStorage.getItem(this.STORAGE_KEY);
+                if (!saved) return false;
+                
+                try {
+                    const data = JSON.parse(saved);
+                    const select = this.getSelectElement();
+                    if (select) {
+                        // 查找匹配的选项
+                        let found = false;
+                        for (let i = 0; i < select.options.length; i++) {
+                            const option = select.options[i];
+                            if (option.value === data.selectedValue || option.text === data.selectedText) {
+                                select.selectedIndex = i;
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (found) {
+                            // 触发change事件以更新图表
+                            const event = new Event('change', { bubbles: true });
+                            select.dispatchEvent(event);
+                            console.log('洞察选择已恢复:', data.selectedValue);
+                            return true;
+                        }
+                    }
+                } catch (e) {
+                    console.error('加载洞察选择失败:', e);
+                }
+                return false;
+            }
+            
+            // 初始化
+            init() {
+                console.log('洞察页面持久化初始化');
+                
+                // 获取选择元素
+                const select = this.getSelectElement();
+                if (!select) {
+                    console.warn('未找到选择元素');
+                    return;
+                }
+                
+                // 页面加载后恢复选择
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+                        const loaded = this.loadSelection();
+                        if (loaded) {
+                            this.showNotification('时间范围已恢复', 'info');
+                        }
+                    }, 100);
+                });
+                
+                // 监听选择变化并自动保存
+                select.addEventListener('change', () => {
+                    this.saveSelection();
+                });
+                
+                console.log('洞察页面持久化已启用');
+            }
+            
+            // 显示通知
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed bottom-4 right-4 p-4 rounded-lg shadow-lg text-white z-50 transition-all duration-300 ${type === 'success' ? 'bg-green-500' : 'bg-blue-500'}`;
+                notification.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} mr-2"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const ip = new InsightsPersistence();
+            ip.init();
+        });
+    </script>
 </body>
 </html>

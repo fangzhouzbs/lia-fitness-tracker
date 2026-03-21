@@ -247,5 +247,172 @@
             </div>
         </main>
     </div>
+<!-- 历史记录过滤器持久化脚本 -->
+    <script>
+        class HistoryFilterPersistence {
+            constructor() {
+                this.STORAGE_KEY = 'lea-fitness-history-filters-v1';
+                this.filters = null;
+            }
+            
+            // 收集过滤器元素
+            getFilterElements() {
+                return {
+                    dateRange: document.querySelector('select:first-of-type'),
+                    trainingType: document.querySelector('select:nth-of-type(2)'),
+                    recordStatus: document.querySelector('select:nth-of-type(3)'),
+                    searchInput: document.querySelector('input[type="text"]')
+                };
+            }
+            
+            // 收集过滤器值
+            collectFilterValues() {
+                const elements = this.getFilterElements();
+                const values = {};
+                for (const [key, element] of Object.entries(elements)) {
+                    if (element) {
+                        if (element.tagName === 'SELECT') {
+                            values[key] = element.value;
+                        } else {
+                            values[key] = element.value;
+                        }
+                    }
+                }
+                return values;
+            }
+            
+            // 应用过滤器值
+            applyFilterValues(values) {
+                const elements = this.getFilterElements();
+                for (const [key, element] of Object.entries(elements)) {
+                    if (element && values.hasOwnProperty(key)) {
+                        element.value = values[key];
+                        
+                        // 触发change事件以更新显示（如有需要）
+                        const event = new Event('change', { bubbles: true });
+                        element.dispatchEvent(event);
+                    }
+                }
+            }
+            
+            // 保存到localStorage
+            saveFilters() {
+                const values = this.collectFilterValues();
+                const data = {
+                    timestamp: new Date().toISOString(),
+                    filters: values
+                };
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+                console.log('过滤器已保存:', values);
+                return true;
+            }
+            
+            // 从localStorage加载
+            loadFilters() {
+                const saved = localStorage.getItem(this.STORAGE_KEY);
+                if (!saved) return false;
+                
+                try {
+                    const data = JSON.parse(saved);
+                    this.applyFilterValues(data.filters);
+                    console.log('过滤器已恢复:', data.filters);
+                    return true;
+                } catch (e) {
+                    console.error('加载过滤器失败:', e);
+                    return false;
+                }
+            }
+            
+            // 清除过滤器状态
+            clearFilters() {
+                localStorage.removeItem(this.STORAGE_KEY);
+                console.log('过滤器状态已清除');
+            }
+            
+            // 初始化
+            init() {
+                console.log('历史过滤器持久化初始化');
+                
+                // 页面加载后恢复过滤器状态
+                window.addEventListener('load', () => {
+                    setTimeout(() => {
+                        const loaded = this.loadFilters();
+                        if (loaded) {
+                            this.showNotification('过滤器状态已恢复', 'info');
+                        }
+                    }, 100);
+                });
+                
+                // 监听过滤器变化并自动保存
+                const elements = this.getFilterElements();
+                Object.values(elements).forEach(element => {
+                    if (element) {
+                        element.addEventListener('change', () => {
+                            this.saveFilters();
+                        });
+                        element.addEventListener('input', () => {
+                            // 搜索框防抖保存
+                            clearTimeout(this.inputTimeout);
+                            this.inputTimeout = setTimeout(() => {
+                                this.saveFilters();
+                            }, 500);
+                        });
+                    }
+                });
+                
+                // 添加"重置过滤器"按钮（可选）
+                this.addResetButton();
+                
+                console.log('历史过滤器持久化已启用');
+            }
+            
+            // 添加重置按钮（可选）
+            addResetButton() {
+                const filterContainer = document.querySelector('.dashboard-card .flex-wrap');
+                if (!filterContainer) return;
+                
+                const resetBtn = document.createElement('button');
+                resetBtn.className = 'px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-100';
+                resetBtn.innerHTML = '<i class="fas fa-redo mr-1"></i>重置过滤器';
+                resetBtn.addEventListener('click', () => {
+                    this.clearFilters();
+                    this.applyFilterValues({
+                        dateRange: '过去14天',
+                        trainingType: '全部',
+                        recordStatus: '全部',
+                        searchInput: ''
+                    });
+                    this.saveFilters();
+                    this.showNotification('过滤器已重置', 'info');
+                });
+                
+                filterContainer.appendChild(resetBtn);
+            }
+            
+            // 显示通知
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed bottom-4 right-4 p-4 rounded-lg shadow-lg text-white z-50 transition-all duration-300 ${type === 'success' ? 'bg-green-500' : 'bg-blue-500'}`;
+                notification.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} mr-2"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const hfp = new HistoryFilterPersistence();
+            hfp.init();
+        });
+    </script>
 </body>
 </html>

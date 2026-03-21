@@ -270,8 +270,8 @@ async def save_daily_log(log: DailyLogComplete):
         # 计算平均能量
         avg_energy = (log.energy.morning_energy + log.energy.midday_energy + log.energy.evening_energy) / 3
         
-        # 保存到数据库 - 更新完整字段（包含训练类型和恢复活动）
-        insert_query = """
+        # 保存到数据库 - 使用upsert操作（插入或更新）
+        upsert_query = """
         INSERT INTO daily_metrics 
         (user_id, date, weight, body_fat, muscle_mass, water_content, training_types,
          sleep_duration, sleep_quality, sleep_start, sleep_end,
@@ -281,6 +281,37 @@ async def save_daily_log(log: DailyLogComplete):
          stress_level, doms, recovery_feel, recovery_activities, notes)
         VALUES 
         (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        ON DUPLICATE KEY UPDATE
+        weight = VALUES(weight),
+        body_fat = VALUES(body_fat),
+        muscle_mass = VALUES(muscle_mass),
+        water_content = VALUES(water_content),
+        training_types = VALUES(training_types),
+        sleep_duration = VALUES(sleep_duration),
+        sleep_quality = VALUES(sleep_quality),
+        sleep_start = VALUES(sleep_start),
+        sleep_end = VALUES(sleep_end),
+        morning_energy = VALUES(morning_energy),
+        midday_energy = VALUES(midday_energy),
+        evening_energy = VALUES(evening_energy),
+        avg_energy = VALUES(avg_energy),
+        calories = VALUES(calories),
+        carbs = VALUES(carbs),
+        protein = VALUES(protein),
+        fat = VALUES(fat),
+        fiber = VALUES(fiber),
+        training_duration = VALUES(training_duration),
+        training_rpe = VALUES(training_rpe),
+        training_load = VALUES(training_load),
+        recovery_score = VALUES(recovery_score),
+        fatigue_accumulation = VALUES(fatigue_accumulation),
+        readiness_score = VALUES(readiness_score),
+        stress_level = VALUES(stress_level),
+        doms = VALUES(doms),
+        recovery_feel = VALUES(recovery_feel),
+        recovery_activities = VALUES(recovery_activities),
+        notes = VALUES(notes),
+        updated_at = CURRENT_TIMESTAMP
         """
         
         # 将训练类型和恢复活动列表转换为JSON字符串
@@ -321,9 +352,13 @@ async def save_daily_log(log: DailyLogComplete):
             log.notes
         )
         
-        cursor.execute(insert_query, values)
+        cursor.execute(upsert_query, values)
         
-        # 保存训练动作详情
+        # 保存训练动作详情 - 先删除旧的，再插入新的
+        # 无论是否有新数据，都删除旧的训练动作记录
+        delete_query = "DELETE FROM training_exercises WHERE user_id = %s AND date = %s"
+        cursor.execute(delete_query, (log.user_id, log.training.date))
+        
         if log.training.exercises:
             for exercise in log.training.exercises:
                 exercise_query = """

@@ -1,0 +1,150 @@
+{
+  "app": {
+    "name": "Lea Fitness",
+    "subtitle": "个人运动员分析平台",
+    "copyright": "2026 Lea Fitness. 保留所有权利。"
+  },
+  "common": {
+    "loading": "加载中...",
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "back": "返回",
+    "next": "下一步",
+    "previous": "上一步",
+    "confirm": "确认",
+    "close": "关闭",
+    "search": "搜索",
+    "filter": "筛选",
+    "language": "语言",
+    "today": "今天",
+    "yesterday": "昨天",
+    "daysAgo": "{days}天前"
+  },
+  "nav": {
+    "dashboard": "仪表板",
+    "dailyLog": "每日记录",
+    "analytics": "分析报告",
+    "insights": "洞察发现",
+    "history": "历史记录",
+    "settings": "个人设置",
+    "quickAnalysis": "快速分析",
+    "weightTrend": "体重趋势",
+    "energyAnalysis": "能量分析",
+    "sleepReport": "睡眠报告",
+    "nutritionBalance": "营养平衡",
+    "trainingLoad": "训练负荷",
+    "stressManagement": "压力管理"
+  },
+  "user": {
+    "name": "Léa 张蕾",
+    "role": "个人运动员",
+    "todayRecord": "今日记录",
+    "continuousDays": "连续记录",
+    "completed": "已完成"
+  },
+  "dailyLog": {
+    "title": "每日记录",
+    "subtitle": "记录今天的运动、饮食、睡眠和身体数据",
+    "currentDate": "{year}年{month}月{day}日 星期{weekday}",
+    "dateSelector": "日期选择",
+    "today": "今天",
+    "yesterday": "昨天",
+    "dayBeforeYesterday": "前天",
+    "threeDaysAgo": "大前天",
+    "sleep": "睡眠",
+    "energy": "能量水平",
+    "bodyMetrics": "身体指标",
+    "nutrition": "营养摄入",
+    "training": "训练",
+    "stressRecovery": "压力与恢复",
+    "notes": "备注",
+    "saveRecord": "保存记录",
+    "cancelChanges": "放弃更改"
+  },
+  "sleep": {
+    "title": "睡眠记录",
+    "sleepStart": "入睡时间",
+    "sleepEnd": "起床时间",
+    "sleepDuration": "睡眠时长（小时）",
+    "sleepQuality": "睡眠质量（1-10）",
+    "qualityHint": "1=很差，10=非常好"
+  },
+  "energy": {
+    "title": "能量水平",
+    "morningEnergy": "早晨能量（1-10）",
+    "middayEnergy": "中午能量（1-10）",
+    "eveningEnergy": "晚上能量（1-10）",
+    "energyHint": "请根据实际情况打分"
+  },
+  "body": {
+    "title": "身体指标",
+    "weight": "体重（kg）",
+    "bodyFat": "体脂率（%）",
+    "muscleMass": "肌肉量（kg）",
+    "waterContent": "水分含量（%）"
+  },
+  "nutrition": {
+    "title": "营养摄入",
+    "calories": "总热量（kcal）",
+    "carbs": "碳水化合物（g）",
+    "protein": "蛋白质（g）",
+    "fat": "脂肪（g）",
+    "fiber": "膳食纤维（g）"
+  },
+  "training": {
+    "title": "训练记录",
+    "trainingType": "训练类型",
+    "strength": "力量训练",
+    "cardio": "有氧训练",
+    "hiit": "高强度间歇",
+    "stretching": "拉伸",
+    "yoga": "瑜伽/普拉提",
+    "duration": "训练时长（分钟）",
+    "rpe": "主观强度 RPE（1-10）",
+    "rpeHint": "1=非常轻松，10=极限强度",
+    "exercises": "训练动作",
+    "exerciseName": "动作名称",
+    "sets": "组数",
+    "reps": "次数",
+    "weight": "重量（kg）",
+    "exerciseRpe": "动作RPE",
+    "addExercise": "+ 添加动作"
+  },
+  "stressRecovery": {
+    "title": "压力与恢复",
+    "stressLevel": "压力水平（1-10）",
+    "doms": "肌肉酸痛（1-10）",
+    "recoveryFeel": "恢复感受（1-10）",
+    "recoveryActivities": "恢复活动",
+    "foamRolling": "泡沫轴",
+    "stretching": "拉伸",
+    "coldShower": "冷水浴",
+    "sleepExtra": "额外睡眠",
+    "meditation": "冥想",
+    "massage": "按摩"
+  },
+  "messages": {
+    "saveSuccess": "记录保存成功！",
+    "saveError": "保存失败，请重试",
+    "loadError": "加载数据失败",
+    "deleteConfirm": "确认删除此项？",
+    "requiredField": "此字段为必填项",
+    "dataLoaded": "数据加载成功！",
+    "noData": "该日期无数据",
+    "networkError": "网络连接失败"
+  },
+  "buttons": {
+    "save": "保存记录",
+    "cancel": "放弃更改",
+    "addRow": "添加行",
+    "delete": "删除",
+    "toggleLanguage": "切换语言"
+  },
+  "validation": {
+    "required": "必填字段",
+    "numberRange": "请输入{min}到{max}之间的数字",
+    "positive": "请输入正数"
+  }
+}

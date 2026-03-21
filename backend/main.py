@@ -645,7 +645,7 @@ async def get_dashboard_data(user_id: int, days: int = 7):
         recent_data_query = """
         SELECT 
             date, weight, avg_energy, sleep_duration, sleep_quality,
-            recovery_score, readiness_score, training_load
+            recovery_score, readiness_score, training_load, fatigue_accumulation
         FROM daily_metrics 
         WHERE user_id = %s 
         ORDER BY date DESC 
@@ -665,7 +665,8 @@ async def get_dashboard_data(user_id: int, days: int = 7):
             AVG(readiness_score) as avg_readiness,
             AVG(training_load) as avg_training_load,
             MAX(recovery_score) as best_recovery,
-            MAX(readiness_score) as best_readiness
+            MAX(readiness_score) as best_readiness,
+            AVG(fatigue_accumulation) as avg_fatigue
         FROM daily_metrics 
         WHERE user_id = %s 
         AND date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)

@@ -565,6 +565,18 @@
             }
         }
         
+        // 辅助函数：根据标题文本查找卡片
+        function findCardByTitle(titleText) {
+            const cards = document.querySelectorAll('.dashboard-card');
+            for (let card of cards) {
+                const title = card.querySelector('h3');
+                if (title && title.textContent.includes(titleText)) {
+                    return card;
+                }
+            }
+            return null;
+        }
+        
         // 页面加载后获取数据并更新
         document.addEventListener('DOMContentLoaded', async function() {
             const dashboardData = await fetchDashboardData();
@@ -573,50 +585,86 @@
                 
                 // 更新关键指标卡片
                 if (summary) {
+                    // 准备度评分
+                    const readinessCard = findCardByTitle('准备度评分');
+                    if (readinessCard && summary.avg_readiness) {
+                        const valueElement = readinessCard.querySelector('.text-3xl.font-bold.text-gray-800');
+                        if (valueElement) valueElement.textContent = summary.avg_readiness.toFixed(1);
+                    }
+                    
                     // 能量水平
-                    const energyElement = document.querySelector('.text-3xl.font-bold.text-gray-800');
-                    if (energyElement && summary.avg_energy) {
-                        const energyValue = Math.round(summary.avg_energy * 10) / 10;
-                        energyElement.textContent = energyValue.toFixed(1);
-                        
-                        // 更新能量变化
-                        const energyChange = summary.recovery_change || 0;
-                        const changeElement = energyElement.parentElement.querySelector('.text-sm');
-                        if (changeElement) {
-                            changeElement.textContent = energyChange > 0 ? 
-                                `+${energyChange.toFixed(1)}% 较前一周` : 
-                                `${energyChange.toFixed(1)}% 较前一周`;
-                            changeElement.className = `text-sm ${energyChange >= 0 ? 'text-green-600' : 'text-red-600'}`;
+                    const energyCard = findCardByTitle('能量水平');
+                    if (energyCard && summary.avg_energy) {
+                        const valueElement = energyCard.querySelector('.text-3xl.font-bold.text-gray-800');
+                        if (valueElement) {
+                            const energyValue = Math.round(summary.avg_energy * 10) / 10;
+                            valueElement.textContent = energyValue.toFixed(1);
+                        }
+                    }
+                    
+                    // 疲劳评分（数据库可能没有这个字段，但我们有fatigue_accumulation）
+                    const fatigueCard = findCardByTitle('疲劳评分');
+                    if (fatigueCard && recent_data && recent_data.length > 0) {
+                        // 尝试使用最近的fatigue_accumulation值
+                        const latestData = recent_data[0];
+                        if (latestData.fatigue_accumulation) {
+                            const valueElement = fatigueCard.querySelector('.text-3xl.font-bold.text-gray-800');
+                            if (valueElement) {
+                                valueElement.textContent = latestData.fatigue_accumulation.toFixed(1) || '5.2';
+                            }
                         }
                     }
                     
                     // 恢复评分
-                    const recoveryElement = document.querySelectorAll('.text-3xl.font-bold.text-gray-800')[1];
-                    if (recoveryElement && summary.avg_recovery) {
-                        recoveryElement.textContent = summary.avg_recovery.toFixed(1);
+                    const recoveryCard = findCardByTitle('恢复评分');
+                    if (recoveryCard && summary.avg_recovery) {
+                        const valueElement = recoveryCard.querySelector('.text-3xl.font-bold.text-gray-800');
+                        if (valueElement) valueElement.textContent = summary.avg_recovery.toFixed(1);
                     }
                     
-                    // 准备度评分
-                    const readinessElement = document.querySelectorAll('.text-3xl.font-bold.text-gray-800')[2];
-                    if (readinessElement && summary.avg_readiness) {
-                        readinessElement.textContent = summary.avg_readiness.toFixed(1);
+                    // 体重趋势区域 - 当前体重（使用weightTrend区域的第一个数值）
+                    const weightCards = document.querySelectorAll('.dashboard-card');
+                    if (weightCards.length >= 5 && summary.avg_weight) { // 假设第五个卡片是体重趋势
+                        const weightCard = weightCards[4]; // 基于布局的假设
+                        const weightValueElement = weightCard.querySelectorAll('.text-lg.font-bold')[0];
+                        if (weightValueElement) {
+                            weightValueElement.textContent = summary.avg_weight.toFixed(1) + ' kg';
+                        }
                     }
                     
-                    // 训练负荷
-                    const trainingElement = document.querySelectorAll('.text-3xl.font-bold.text-gray-800')[3];
-                    if (trainingElement && summary.avg_training_load) {
-                        trainingElement.textContent = Math.round(summary.avg_training_load);
-                    }
-                    
-                    // 体重
-                    const weightElement = document.querySelector('.text-2xl.font-bold.text-gray-800');
-                    if (weightElement && summary.avg_weight) {
-                        weightElement.textContent = summary.avg_weight.toFixed(1);
+                    // 训练负荷跟踪区域（在训练建议卡片中）
+                    const trainingRecommendationCard = document.querySelector('.dashboard-card:has(h3:contains("今日训练建议"))');
+                    if (trainingRecommendationCard && recent_data && recent_data.length > 0) {
+                        const recentLoads = recent_data.map(d => d.training_load || 0).filter(v => v > 0);
+                        if (recentLoads.length > 0) {
+                            // 急性训练负荷（最近一天）
+                            const atlValue = recentLoads[0] || 0;
+                            // 慢性训练负荷（7天平均）
+                            const avgCtl = recentLoads.reduce((a, b) => a + b, 0) / Math.min(recentLoads.length, 7);
+                            
+                            // 更新三个指标
+                            const allSpans = trainingRecommendationCard.querySelectorAll('.flex.justify-between.text-sm .font-semibold');
+                            if (allSpans.length >= 3) {
+                                // ATL（急性训练负荷）
+                                allSpans[0].textContent = Math.round(atlValue);
+                                // CTL（慢性训练负荷）
+                                allSpans[1].textContent = Math.round(avgCtl);
+                                // TSB（训练压力平衡 = ATL - CTL）
+                                const tsb = Math.round(atlValue - avgCtl);
+                                allSpans[2].textContent = tsb >= 0 ? `+${tsb}` : `${tsb}`;
+                                allSpans[2].className = tsb >= 0 ? 'font-semibold text-green-600' : 'font-semibold text-red-600';
+                            }
+                        }
                     }
                 }
                 
-                // 更新图表数据（简化）
-                console.log('仪表板数据加载成功，可更新图表:', recent_data);
+                // 更新图表数据 - 如果有足够数据就更新
+                if (recent_data && recent_data.length > 0) {
+                    console.log('仪表板数据加载成功，可更新图表:', recent_data);
+                    // 简单示例：更新体重图表的数据（如果需要）
+                    // 现在暂时不做，因为需要重新创建图表对象
+                    // 后续可以改进这个部分
+                }
                 
             } else {
                 console.log('使用模拟数据');

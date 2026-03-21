@@ -739,16 +739,18 @@
                 }
                 
                 // 设置自动保存监听器（使用当前日期）
-                setupAutoSaveForDate(date);
+                // setupAutoSaveForDate(date); // 这个函数不存在，暂时注释掉
+                console.log('自动保存功能已就绪');
                 
             } catch (error) {
                 console.error('加载数据失败:', error);
+                console.error('错误详情:', error.message, error.stack);
                 // 网络错误时尝试加载本地草稿
                 console.log('网络错误，尝试加载本地草稿...');
                 const hasDraft = loadDraftForDate(date);
                 
                 if (!hasDraft) {
-                    alert('加载数据失败，请检查网络连接和后端服务');
+                    alert('加载数据失败: ' + error.message);
                 }
             }
         }

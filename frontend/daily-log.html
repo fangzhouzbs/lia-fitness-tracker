@@ -388,6 +388,9 @@
     </div>
 
     <script>
+        // 全局状态变量
+        let currentSelectedDate = null; // 当前选中的日期 (YYYY-MM-DD格式)
+        
         // 设置当前日期
         function setCurrentDate() {
             const now = new Date();
@@ -410,10 +413,161 @@
             });
         }
         
-        // 页面加载后初始化
-        document.addEventListener('DOMContentLoaded', function() {
+        // ==================== 草稿管理函数 ====================
+        // 生成基于日期的草稿键
+        function getDraftKey(date) {
+            return `lea-fitness-daily-log-draft-${date}`;
+        }
+        
+        // 保存当前表单状态到指定日期的草稿
+        function saveDraftForDate(date) {
+            try {
+                if (!date) return false;
+                
+                const formData = {};
+                // Collect all input values
+                const inputs = document.querySelectorAll('#dailyLogForm input, #dailyLogForm textarea, #dailyLogForm select');
+                inputs.forEach(input => {
+                    if (input.name) {
+                        if (input.type === 'checkbox') {
+                            // For checkboxes with same name (multiple), store array
+                            if (input.name.endsWith('Type') || input.name.endsWith('Activity')) {
+                                if (!formData[input.name]) formData[input.name] = [];
+                                if (input.checked) formData[input.name].push(input.value);
+                            } else {
+                                formData[input.name] = input.checked;
+                            }
+                        } else if (input.type === 'radio') {
+                            if (input.checked) formData[input.name] = input.value;
+                        } else {
+                            formData[input.name] = input.value;
+                        }
+                    }
+                });
+                
+                // Special handling for dynamic training rows
+                const exercises = [];
+                const exerciseRows = document.querySelectorAll('#trainingTableBody tr');
+                exerciseRows.forEach(row => {
+                    const inputs = row.querySelectorAll('input');
+                    if (inputs.length >= 5) {
+                        exercises.push({
+                            name: inputs[0].value || '',
+                            sets: parseInt(inputs[1].value) || 0,
+                            reps: parseInt(inputs[2].value) || 0,
+                            weight: parseFloat(inputs[3].value) || 0,
+                            rpe: parseInt(inputs[4].value) || 7
+                        });
+                    }
+                });
+                formData.exercises = exercises;
+                
+                // Save to localStorage with timestamp
+                const draftData = {
+                    timestamp: new Date().toISOString(),
+                    date: date,
+                    data: formData
+                };
+                
+                const draftKey = getDraftKey(date);
+                localStorage.setItem(draftKey, JSON.stringify(draftData));
+                console.log(`草稿已保存: ${date}`);
+                return true;
+            } catch (err) {
+                console.error('保存草稿失败:', err);
+                return false;
+            }
+        }
+        
+        // 加载指定日期的草稿
+        function loadDraftForDate(date) {
+            try {
+                if (!date) return false;
+                
+                const draftKey = getDraftKey(date);
+                const saved = localStorage.getItem(draftKey);
+                if (!saved) return false;
+                
+                const draftData = JSON.parse(saved);
+                const formData = draftData.data;
+                
+                console.log(`加载草稿: ${date} (保存于 ${draftData.timestamp})`);
+                
+                // Restore simple inputs
+                Object.keys(formData).forEach(key => {
+                    if (key === 'exercises') return; // handled separately
+                    
+                    const elements = document.querySelectorAll(`[name="${key}"]`);
+                    if (elements.length === 0) return;
+                    
+                    if (Array.isArray(formData[key])) {
+                        // Checkbox group
+                        elements.forEach(el => {
+                            el.checked = formData[key].includes(el.value);
+                        });
+                    } else if (typeof formData[key] === 'boolean') {
+                        // Single checkbox
+                        elements.forEach(el => {
+                            el.checked = formData[key];
+                        });
+                    } else {
+                        // Regular input
+                        elements.forEach(el => {
+                            el.value = formData[key];
+                        });
+                    }
+                });
+                
+                // Restore training exercises
+                if (formData.exercises && Array.isArray(formData.exercises)) {
+                    const tbody = document.getElementById('trainingTableBody');
+                    if (tbody) {
+                        tbody.innerHTML = '';
+                        formData.exercises.forEach(exercise => {
+                            const row = document.createElement('tr');
+                            row.className = 'border-b';
+                            row.innerHTML = `
+                                <td class="py-2"><input type="text" class="form-input" value="${exercise.name || ''}" placeholder="动作名称"></td>
+                                <td class="py-2"><input type="number" class="form-input" value="${exercise.sets || 0}" style="width:60px"></td>
+                                <td class="py-2"><input type="number" class="form-input" value="${exercise.reps || 0}" style="width:60px"></td>
+                                <td class="py-2"><input type="number" class="form-input" value="${exercise.weight || 0}" style="width:70px"></td>
+                                <td class="py-2"><input type="number" class="form-input" value="${exercise.rpe || 7}" style="width:60px"></td>
+                                <td class="py-2"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                }
+                
+                return true;
+            } catch (err) {
+                console.error('加载草稿失败:', err);
+                return false;
+            }
+        }
+        
+        // 删除指定日期的草稿
+        function clearDraftForDate(date) {
+            if (!date) return;
+            const draftKey = getDraftKey(date);
+            localStorage.removeItem(draftKey);
+            console.log(`草稿已删除: ${date}`);
+        }
+        
+        // ==================== 页面加载后初始化 ====================
+        document.addEventListener('DOMContentLoaded', async function() {
             setCurrentDate();
             setupDateButtons();
+            
+            // 页面加载时自动加载今天的数据
+            try {
+                const today = new Date();
+                const todayStr = today.toISOString().split('T')[0]; // YYYY-MM-DD
+                console.log('页面加载，自动加载今天的数据:', todayStr);
+                await loadDailyLog(todayStr);
+            } catch (error) {
+                console.error('自动加载今天数据失败:', error);
+            }
         });
         
                 // 设置动态日期按钮
@@ -498,14 +652,30 @@
 
         // 从API加载指定日期的数据并填充表单
         async function loadDailyLog(date) {
+            console.log(`正在加载日期 ${date} 的数据...`);
+            
             try {
+                // 如果当前有选中的日期且用户正在编辑，保存当前日期的草稿
+                if (currentSelectedDate) {
+                    console.log(`保存当前日期 ${currentSelectedDate} 的草稿...`);
+                    saveDraftForDate(currentSelectedDate);
+                }
+                
+                // 更新当前选中的日期
+                currentSelectedDate = date;
+                
                 const userId = 1; // 默认用户ID
                 const response = await fetch(`http://121.36.36.178:6868/api/daily-log/${userId}/${date}`);
                 const result = await response.json();
                 
                 if (response.ok && result.data) {
+                    // 服务器有数据，加载服务器数据
+                    console.log(`服务器有 ${date} 的数据，加载服务器数据`);
                     const data = result.data;
                     fillFormWithData(data);
+                    
+                    // 加载服务器数据后，删除该日期的草稿（避免冲突）
+                    clearDraftForDate(date);
                     
                     // 更新当前日期显示
                     const dateElement = document.getElementById('currentDate');
@@ -522,14 +692,63 @@
                     // 更新按钮高亮状态
                     updateButtonHighlight(date);
                     
-                    alert('数据加载成功！');
+                    // 显示加载成功通知（可选）
+                    console.log('数据加载成功！');
                 } else {
-                    console.log('该日期无数据，显示空白表单');
-                    clearForm();
+                    // 服务器没有数据，检查是否有本地草稿
+                    console.log(`服务器没有 ${date} 的数据，检查本地草稿...`);
+                    const hasDraft = loadDraftForDate(date);
+                    
+                    if (hasDraft) {
+                        console.log(`加载了 ${date} 的本地草稿`);
+                        // 更新当前日期显示
+                        const dateElement = document.getElementById('currentDate');
+                        if (dateElement) {
+                            const dateObj = new Date(date);
+                            const year = dateObj.getFullYear();
+                            const month = dateObj.getMonth() + 1;
+                            const day = dateObj.getDate();
+                            const days = ['日', '一', '二', '三', '四', '五', '六'];
+                            const weekDay = days[dateObj.getDay()];
+                            dateElement.textContent = `${year}年${month}月${day}日 星期${weekDay}`;
+                        }
+                        
+                        // 更新按钮高亮状态
+                        updateButtonHighlight(date);
+                    } else {
+                        // 既没有服务器数据也没有草稿，显示空白表单
+                        console.log(`既没有服务器数据也没有草稿，显示空白表单`);
+                        clearForm();
+                        
+                        // 仍然更新日期显示和按钮高亮
+                        const dateElement = document.getElementById('currentDate');
+                        if (dateElement) {
+                            const dateObj = new Date(date);
+                            const year = dateObj.getFullYear();
+                            const month = dateObj.getMonth() + 1;
+                            const day = dateObj.getDate();
+                            const days = ['日', '一', '二', '三', '四', '五', '六'];
+                            const weekDay = days[dateObj.getDay()];
+                            dateElement.textContent = `${year}年${month}月${day}日 星期${weekDay}`;
+                        }
+                        
+                        // 更新按钮高亮状态
+                        updateButtonHighlight(date);
+                    }
                 }
+                
+                // 设置自动保存监听器（使用当前日期）
+                setupAutoSaveForDate(date);
+                
             } catch (error) {
                 console.error('加载数据失败:', error);
-                alert('加载数据失败，请检查网络连接和后端服务');
+                // 网络错误时尝试加载本地草稿
+                console.log('网络错误，尝试加载本地草稿...');
+                const hasDraft = loadDraftForDate(date);
+                
+                if (!hasDraft) {
+                    alert('加载数据失败，请检查网络连接和后端服务');
+                }
             }
         }
         

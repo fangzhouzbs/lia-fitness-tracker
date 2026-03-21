@@ -760,27 +760,27 @@
                 // 重置手动修改标志（从数据库加载，视为未手动修改）
                 sleepDurationManuallyModified = false;
                 
-                setInputValue('sleepStart', data.sleep.sleep_start);
-                setInputValue('sleepEnd', data.sleep.sleep_end);
+                // 转换秒数（如82800）为HH:MM格式
+                const formatTimeFromSeconds = function(seconds) {
+                    if (seconds === null || seconds === undefined) return '';
+                    
+                    // 确保是数字
+                    let secs = Number(seconds);
+                    if (isNaN(secs)) return '';
+                    
+                    // 计算小时和分钟
+                    let hours = Math.floor(secs / 3600);
+                    let minutes = Math.floor((secs % 3600) / 60);
+                    
+                    // 格式化HH:MM（补零）
+                    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                };
+                
+                // 设置转换后的时间
+                setInputValue('sleepStart', formatTimeFromSeconds(data.sleep.sleep_start));
+                setInputValue('sleepEnd', formatTimeFromSeconds(data.sleep.sleep_end));
                 setInputValue('sleepDuration', data.sleep.sleep_duration);
                 setInputValue('sleepQuality', data.sleep.sleep_quality);
-                
-                // 检查时间格式，确保是HH:MM格式（去除可能的秒部分）
-                const startInput = document.querySelector('input[name="sleepStart"]');
-                const endInput = document.querySelector('input[name="sleepEnd"]');
-                
-                if (startInput && startInput.value.includes(':')) {
-                    // 如果是HH:MM:SS格式，只取前5个字符
-                    if (startInput.value.length > 5) {
-                        startInput.value = startInput.value.substring(0, 5);
-                    }
-                }
-                
-                if (endInput && endInput.value.includes(':')) {
-                    if (endInput.value.length > 5) {
-                        endInput.value = endInput.value.substring(0, 5);
-                    }
-                }
             }
             
             // 能量数据
@@ -1267,13 +1267,28 @@
                     recoveryActivities.push(checkbox.value);
                 });
                 
+                // 将HH:MM格式转换为秒数
+                const timeToSeconds = function(timeStr) {
+                    if (!timeStr || timeStr.trim() === '') return 82800; // 默认23:00
+                    
+                    try {
+                        const parts = timeStr.split(':');
+                        const hours = parseInt(parts[0]) || 0;
+                        const minutes = parseInt(parts[1]) || 0;
+                        return hours * 3600 + minutes * 60;
+                    } catch (e) {
+                        console.error('时间格式转换错误:', e, '时间字符串:', timeStr);
+                        return 82800; // 默认值
+                    }
+                };
+                
                 // 构建API请求数据
                 const requestData = {
                     user_id: 1, // 默认为用户1
                     sleep: {
                         date: today,
-                        sleep_start: formData.get('sleepStart') || '23:00',
-                        sleep_end: formData.get('sleepEnd') || '07:00',
+                        sleep_start: timeToSeconds(formData.get('sleepStart')),
+                        sleep_end: timeToSeconds(formData.get('sleepEnd')),
                         sleep_duration: parseFloat(formData.get('sleepDuration')) || 8.0,
                         sleep_quality: parseInt(formData.get('sleepQuality')) || 7
                     },

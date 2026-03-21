@@ -1269,27 +1269,15 @@
                 });
                 
                 // 将HH:MM格式转换为秒数
-                const timeToSeconds = function(timeStr) {
-                    if (!timeStr || timeStr.trim() === '') return 82800; // 默认23:00
-                    
-                    try {
-                        const parts = timeStr.split(':');
-                        const hours = parseInt(parts[0]) || 0;
-                        const minutes = parseInt(parts[1]) || 0;
-                        return hours * 3600 + minutes * 60;
-                    } catch (e) {
-                        console.error('时间格式转换错误:', e, '时间字符串:', timeStr);
-                        return 82800; // 默认值
-                    }
-                };
+                
                 
                 // 构建API请求数据
                 const requestData = {
                     user_id: 1, // 默认为用户1
                     sleep: {
                         date: today,
-                        sleep_start: timeToSeconds(formData.get('sleepStart')),
-                        sleep_end: timeToSeconds(formData.get('sleepEnd')),
+                        sleep_start: formData.get('sleepStart') || '23:00',
+                        sleep_end: formData.get('sleepEnd') || '07:00',
                         sleep_duration: parseFloat(formData.get('sleepDuration')) || 8.0,
                         sleep_quality: parseInt(formData.get('sleepQuality')) || 7
                     },
@@ -1319,8 +1307,6 @@
                         training_types: trainingTypes,
                         duration: parseInt(formData.get('trainingDuration')) || 60,
                         rpe: parseInt(formData.get('rpe')) || 7,
-                        sets: parseInt(formData.get('sets')) || 0,
-                        reps: parseInt(formData.get('reps')) || 0,
                         exercises: exercises
                     },
                     stress_recovery: {
@@ -1347,7 +1333,18 @@
                 if (response.ok) {
                     alert(`记录已保存！\n\n训练负荷: ${result.calculated_values?.training_load || 'N/A'}\n恢复评分: ${result.calculated_values?.recovery_score || 'N/A'}\n疲劳累积: ${result.calculated_values?.fatigue_accumulation || 'N/A'}\n准备度评分: ${result.calculated_values?.readiness_score || 'N/A'}`);
                 } else {
-                    throw new Error(result.detail || '保存失败');
+                    console.error('API 错误响应:', result);
+                    let errorMessage = '保存失败';
+                    if (result.detail) {
+                        if (Array.isArray(result.detail)) {
+                            errorMessage = '数据验证错误：' + result.detail.map(e => e.loc.join('.') + ': ' + e.msg).join('; ');
+                        } else {
+                            errorMessage = result.detail;
+                        }
+                    } else if (result.message) {
+                        errorMessage = result.message;
+                    }
+                    throw new Error(errorMessage);
                 }
                 
             } catch (error) {

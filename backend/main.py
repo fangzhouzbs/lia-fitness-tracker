@@ -986,6 +986,212 @@ async def get_sleep_energy_analysis(user_id: int, days: int = 30):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/analytics/summary/{user_id}")
+async def get_analytics_summary(user_id: int, days: int = 14):
+    """获取分析看板汇总数据"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 获取指定天数的汇总数据
+        query = """
+        SELECT 
+            COUNT(CASE WHEN training_load > 0 THEN 1 END) as training_days,
+            SUM(CASE WHEN training_load > 0 THEN 1 ELSE 0 END) as total_training,
+            SUM(training_load) as total_training_load,
+            ROUND(AVG(sleep_duration), 1) as avg_sleep_duration,
+            AVG(avg_energy) as avg_energy,
+            MIN(weight) as min_weight,
+            MAX(weight) as max_weight,
+            COUNT(sleep_duration) as sleep_records,
+            COUNT(training_load) as training_records,
+            MIN(date) as start_date,
+            MAX(date) as end_date
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
+        AND date <= CURDATE()
+        """
+        cursor.execute(query, (user_id, days))
+        summary = cursor.fetchone()
+        
+        # 获取详细的指标对比数据（本周vs上周）
+        comparison_query = """
+        SELECT 
+            AVG(avg_energy) as current_avg_energy,
+            (SELECT AVG(avg_energy) FROM daily_metrics 
+             WHERE user_id = %s AND date >= DATE_SUB(CURDATE(), INTERVAL %s * 2 DAY) 
+             AND date < DATE_SUB(CURDATE(), INTERVAL %s DAY)) as previous_avg_energy,
+            
+            AVG(sleep_duration) as current_avg_sleep,
+            (SELECT AVG(sleep_duration) FROM daily_metrics 
+             WHERE user_id = %s AND date >= DATE_SUB(CURDATE(), INTERVAL %s * 2 DAY) 
+             AND date < DATE_SUB(CURDATE(), INTERVAL %s DAY)) as previous_avg_sleep,
+            
+            COUNT(CASE WHEN training_load > 0 THEN 1 END) as current_training_freq,
+            (SELECT COUNT(CASE WHEN training_load > 0 THEN 1 END) FROM daily_metrics 
+             WHERE user_id = %s AND date >= DATE_SUB(CURDATE(), INTERVAL %s * 2 DAY) 
+             AND date < DATE_SUB(CURDATE(), INTERVAL %s DAY)) as previous_training_freq,
+            
+            AVG(training_load) as current_avg_load,
+            (SELECT AVG(training_load) FROM daily_metrics 
+             WHERE user_id = %s AND date >= DATE_SUB(CURDATE(), INTERVAL %s * 2 DAY) 
+             AND date < DATE_SUB(CURDATE(), INTERVAL %s DAY)) as previous_avg_load,
+            
+            AVG(avg_energy) as current_avg_protein,
+            (SELECT AVG(avg_energy) FROM daily_metrics 
+             WHERE user_id = %s AND date >= DATE_SUB(CURDATE(), INTERVAL %s * 2 DAY) 
+             AND date < DATE_SUB(CURDATE(), INTERVAL %s DAY)) as previous_avg_protein,
+            
+            AVG(fatigue_accumulation) as current_avg_stress,
+            (SELECT AVG(fatigue_accumulation) FROM daily_metrics 
+             WHERE user_id = %s AND date >= DATE_SUB(CURDATE(), INTERVAL %s * 2 DAY) 
+             AND date < DATE_SUB(CURDATE(), INTERVAL %s DAY)) as previous_avg_stress
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
+        AND date <= CURDATE()
+        """
+        cursor.execute(comparison_query, (user_id, days, days, user_id, days, days, user_id, days, days, 
+                                          user_id, days, days, user_id, days, days, user_id, days, days, user_id, days))
+        comparison = cursor.fetchone()
+        
+        cursor.close()
+        conn.close()
+        
+        # 计算变化百分比
+        if comparison:
+            try:
+                comparison['energy_change_pct'] = float((comparison['current_avg_energy'] / comparison['previous_avg_energy'] - 1) * 100) if comparison['previous_avg_energy'] and comparison['current_avg_energy'] else 0
+            except (TypeError, ZeroDivisionError):
+                comparison['energy_change_pct'] = 0
+            try:
+                comparison['sleep_change_pct'] = float((comparison['current_avg_sleep'] / comparison['previous_avg_sleep'] - 1) * 100) if comparison['previous_avg_sleep'] and comparison['current_avg_sleep'] else 0
+            except (TypeError, ZeroDivisionError):
+                comparison['sleep_change_pct'] = 0
+            try:
+                comparison['training_freq_change_pct'] = float((comparison['current_training_freq'] / comparison['previous_training_freq'] - 1) * 100) if comparison['previous_training_freq'] and comparison['current_training_freq'] else 0
+            except (TypeError, ZeroDivisionError):
+                comparison['training_freq_change_pct'] = 0
+            try:
+                comparison['load_change_pct'] = float((comparison['current_avg_load'] / comparison['previous_avg_load'] - 1) * 100) if comparison['previous_avg_load'] and comparison['current_avg_load'] else 0
+            except (TypeError, ZeroDivisionError):
+                comparison['load_change_pct'] = 0
+            try:
+                comparison['protein_change_pct'] = float((comparison['current_avg_protein'] / comparison['previous_avg_protein'] - 1) * 100) if comparison['previous_avg_protein'] and comparison['current_avg_protein'] else 0
+            except (TypeError, ZeroDivisionError):
+                comparison['protein_change_pct'] = 0
+            try:
+                comparison['stress_change_pct'] = float((comparison['previous_avg_stress'] / comparison['current_avg_stress'] - 1) * 100) if comparison['current_avg_stress'] and comparison['previous_avg_stress'] else 0
+            except (TypeError, ZeroDivisionError):
+                comparison['stress_change_pct'] = 0
+        
+        return {
+            "status": "success", 
+            "data": {
+                "summary": summary,
+                "comparison": comparison,
+                "date_range": f"{summary.get('start_date')} - {summary.get('end_date')}" if summary else ""
+            },
+            "analysis_type": "analytics_summary"
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/analytics/charts/{user_id}")
+async def get_analytics_charts(user_id: int, days: int = 14):
+    """获取分析看板图表数据"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 周训练负荷数据（每日训练负荷）
+        weekly_load_query = """
+        SELECT 
+            DATE(date) as date,
+            DAYOFWEEK(date) as day_of_week,
+            training_load
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
+        AND date <= CURDATE()
+        ORDER BY date
+        """
+        cursor.execute(weekly_load_query, (user_id, days))
+        weekly_load_data = cursor.fetchall()
+        
+        # 身体成分数据（体重、肌肉量、体脂）
+        body_comp_query = """
+        SELECT 
+            DATE(date) as date,
+            weight,
+            muscle_mass,
+            body_fat
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
+        AND date <= CURDATE()
+        AND weight IS NOT NULL
+        ORDER BY date
+        """
+        cursor.execute(body_comp_query, (user_id, days))
+        body_comp_data = cursor.fetchall()
+        
+        # 能量分布数据（高、中、低能量天数）
+        energy_dist_query = """
+        SELECT 
+            COUNT(CASE WHEN avg_energy >= 8 THEN 1 END) as high_energy,
+            COUNT(CASE WHEN avg_energy >= 5 AND avg_energy < 8 THEN 1 END) as medium_energy,
+            COUNT(CASE WHEN avg_energy < 5 THEN 1 END) as low_energy
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
+        AND date <= CURDATE()
+        AND avg_energy IS NOT NULL
+        """
+        cursor.execute(energy_dist_query, (user_id, days))
+        energy_dist_data = cursor.fetchone()
+        
+        # 睡眠质量趋势数据
+        sleep_trend_query = """
+        SELECT 
+            DATE(date) as date,
+            sleep_duration,
+            avg_energy as sleep_quality
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL %s DAY)
+        AND date <= CURDATE()
+        AND sleep_duration IS NOT NULL
+        ORDER BY date
+        """
+        cursor.execute(sleep_trend_query, (user_id, days))
+        sleep_trend_data = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        return {
+            "status": "success", 
+            "data": {
+                "weekly_load": weekly_load_data,
+                "body_composition": body_comp_data,
+                "energy_distribution": energy_dist_data,
+                "sleep_trend": sleep_trend_data
+            },
+            "analysis_type": "analytics_charts"
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/analysis/training-fatigue/{user_id}")
 async def get_training_fatigue_analysis(user_id: int, days: int = 30):
     """获取训练负荷与疲劳分析"""

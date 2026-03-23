@@ -75,6 +75,28 @@
             padding-left: 16px;
             margin-bottom: 16px;
         }
+        
+        /* 移动端菜单样式 */
+        @media (max-width: 768px) {
+            aside {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 30;
+                transform: translateX(-100%);
+            }
+            
+            aside.mobile-menu-open {
+                display: flex;
+                transform: translateX(0);
+            }
+            
+            main.md\:ml-64 {
+                margin-left: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen">
@@ -418,7 +440,7 @@
             <!-- Footer -->
             <div class="mt-8 pt-6 border-t border-gray-200">
                 <p class="text-center text-gray-500 text-sm">Lea Fitness - 个人运动员分析平台 | 数据最后更新: 今日 08:30 | <a href="#" class="text-blue-600 hover:underline">刷新数据</a></p>
-                <p class="text-center text-gray-400 text-xs mt-1">版本: v1.5.2 | 修复图表重绘错误 | 部署时间: 2026-03-23 12:46</p>
+                <p class="text-center text-gray-400 text-xs mt-1">版本: v1.6.0 | 全平台动态数据化 | 部署时间: 2026-03-23 16:40</p>
             </div>
         </main>
     </div>
@@ -430,8 +452,63 @@
         const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
         document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', options);
         
-        // Initialize Charts
+        // 移动端菜单控制
+        function initMobileMenu() {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const sidebar = document.querySelector('aside');
+            
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('mobile-menu-open');
+                    
+                    // 添加过渡效果
+                    if (sidebar.classList.contains('mobile-menu-open')) {
+                        sidebar.style.display = 'flex';
+                        sidebar.style.transition = 'transform 0.3s ease';
+                        sidebar.style.transform = 'translateX(0)';
+                        
+                        // 添加背景遮罩
+                        const overlay = document.createElement('div');
+                        overlay.className = 'fixed inset-0 bg-black bg-opacity-50 z-20';
+                        overlay.id = 'mobile-menu-overlay';
+                        overlay.addEventListener('click', function() {
+                            closeMobileMenu();
+                        });
+                        document.body.appendChild(overlay);
+                        
+                        // 禁用页面滚动
+                        document.body.style.overflow = 'hidden';
+                    } else {
+                        closeMobileMenu();
+                    }
+                });
+            }
+        }
+        
+        function closeMobileMenu() {
+            const sidebar = document.querySelector('aside');
+            const overlay = document.getElementById('mobile-menu-overlay');
+            
+            if (sidebar) {
+                sidebar.style.transform = 'translateX(-100%)';
+                setTimeout(() => {
+                    sidebar.style.display = 'none';
+                    sidebar.classList.remove('mobile-menu-open');
+                }, 300);
+            }
+            
+            if (overlay) {
+                overlay.remove();
+            }
+            
+            // 恢复页面滚动
+            document.body.style.overflow = '';
+        }
+        
+        // Initialize Charts and Mobile Menu
         document.addEventListener('DOMContentLoaded', function() {
+            // 初始化移动端菜单
+            initMobileMenu();
             // Weight Trend Chart - 现在由dynamic_weight_chart.js动态管理
             
             // Energy Trend Chart

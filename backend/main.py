@@ -919,6 +919,108 @@ async def get_stress_analysis(user_id: int, days: int = 30):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/analysis/energy/{user_id}")
+async def get_energy_analysis(user_id: int, days: int = 30):
+    """获取能量趋势分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 获取指定天数的能量数据
+        query = """
+        SELECT 
+            date, 
+            avg_energy
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "energy"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/analysis/sleep-energy/{user_id}")
+async def get_sleep_energy_analysis(user_id: int, days: int = 30):
+    """获取睡眠与能量关联分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 获取指定天数的睡眠和能量数据
+        query = """
+        SELECT 
+            date, 
+            sleep_duration,
+            avg_energy
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND sleep_duration IS NOT NULL
+        AND avg_energy IS NOT NULL
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "sleep_energy"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/analysis/training-fatigue/{user_id}")
+async def get_training_fatigue_analysis(user_id: int, days: int = 30):
+    """获取训练负荷与疲劳分析"""
+    try:
+        conn = get_db()
+        if not conn:
+            raise HTTPException(status_code=500, detail="数据库连接失败")
+        
+        cursor = conn.cursor(dictionary=True)
+        
+        # 获取指定天数的训练负荷和疲劳数据
+        query = """
+        SELECT 
+            date, 
+            training_load,
+            fatigue_accumulation
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND training_load IS NOT NULL
+        AND fatigue_accumulation IS NOT NULL
+        ORDER BY date DESC 
+        LIMIT %s
+        """
+        cursor.execute(query, (user_id, days))
+        results = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        return {"status": "success", "data": results, "analysis_type": "training_fatigue"}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.get("/analysis/weight/{user_id}")
 async def get_weight_analysis(user_id: int, days: int = 90):
     """获取体重分析"""
@@ -929,6 +1031,7 @@ async def get_weight_analysis(user_id: int, days: int = 90):
         
         cursor = conn.cursor(dictionary=True)
         
+        # 获取指定天数的体重数据
         query = """
         SELECT 
             date, 
@@ -947,18 +1050,67 @@ async def get_weight_analysis(user_id: int, days: int = 90):
         cursor.execute(query, (user_id, days))
         results = cursor.fetchall()
         
-        # 计算变化
+        # 获取当天的最新体重数据
+        today_query = """
+        SELECT 
+            date, 
+            weight,
+            body_fat,
+            muscle_mass,
+            water_content
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        ORDER BY date DESC 
+        LIMIT 1
+        """
+        cursor.execute(today_query, (user_id,))
+        today_data = cursor.fetchone()
+        
+        # 获取最近7天的体重数据，计算7日变化（最大体重-最小体重）
+        seven_days_query = """
+        SELECT 
+            weight
+        FROM daily_metrics 
+        WHERE user_id = %s 
+        AND date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+        ORDER BY date DESC
+        """
+        cursor.execute(seven_days_query, (user_id,))
+        seven_days_results = cursor.fetchall()
+        
+        # 计算7日变化（最大体重-最小体重）
+        weekly_change = 0
+        if len(seven_days_results) >= 2:
+            weights = [item['weight'] for item in seven_days_results if item['weight']]
+            if len(weights) >= 2:
+                max_weight = max(weights)
+                min_weight = min(weights)
+                weekly_change = max_weight - min_weight
+        
+        cursor.close()
+        conn.close()
+        
+        # 构建返回数据，包含统计信息
+        response_data = {
+            "status": "success", 
+            "data": results, 
+            "analysis_type": "weight",
+            "stats": {
+                "current_weight": today_data.get('weight') if today_data else None,
+                "weekly_change": weekly_change
+            }
+        }
+        
+        # 计算总体变化（如果有多条数据）
         if len(results) > 0:
             first_weight = results[-1].get('weight')
             latest_weight = results[0].get('weight')
             if first_weight and latest_weight:
                 weight_change = latest_weight - first_weight
                 results[0]['total_change'] = weight_change
+                response_data['stats']['total_change'] = weight_change
         
-        cursor.close()
-        conn.close()
-        
-        return {"status": "success", "data": results, "analysis_type": "weight"}
+        return response_data
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

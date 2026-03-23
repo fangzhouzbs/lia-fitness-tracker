@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日记录 - Lea Fitness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .dashboard-card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .nav-active { background-color: #1e40af; color: white; }
+        .form-input { width: 100%; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; }
+        .form-input:focus { outline: none; border-color: #3b82f6; ring: 2px solid #3b82f6; }
+        .btn-primary { background-color: #1e40af; color: white; padding: 10px 20px; border-radius: 8px; font-weight: 600; }
+        .btn-primary:hover { background-color: #3b82f6; }
+        .btn-success { background-color: #10b981; color: white; padding: 10px 20px; border-radius: 8px; font-weight: 600; }
+        .btn-success:hover { background-color: #059669; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="hidden md:flex flex-col w-64 h-screen bg-white border-r border-gray-200 fixed">
+            <div class="p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-dumbbell text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800" data-i18n="app.name">Lea Fitness</h1>
+                        <p class="text-sm text-gray-500" data-i18n="app.subtitle">个人运动员分析平台</p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 pb-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">L</span>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800">Léa 张蕾</h3>
+                        <p class="text-sm text-gray-500" data-i18n="user.role">个人运动员</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-6 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li><a href="index.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-home"></i><span data-i18n="nav.dashboard">仪表板</span></a></li>
+                    <li><a href="daily-log.html" class="nav-active flex items-center space-x-3 px-4 py-3 rounded-lg text-white"><i class="fas fa-calendar-day"></i><span data-i18n="nav.dailyLog">每日记录</span></a></li>
+                    <li><a href="analytics.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-chart-line"></i><span data-i18n="nav.analytics">分析报告</span></a></li>
+                    <li><a href="insights.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-lightbulb"></i><span data-i18n="nav.insights">洞察发现</span></a></li>
+                    <li><a href="history.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-history"></i><span data-i18n="nav.history">历史记录</span></a></li>
+                    <li><a href="settings.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100"><i class="fas fa-cog"></i><span data-i18n="nav.settings">个人设置</span></a></li>
+                </ul>
+                <div class="mt-10">
+                    <h4 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3" data-i18n="nav.quickAnalysis">快速分析</h4>
+                    <ul class="space-y-1">
+                        <li><a href="weight-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-weight text-gray-500"></i><span data-i18n="nav.weightTrend">体重趋势</span></a></li>
+                        <li><a href="energy-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bolt text-gray-500"></i><span data-i18n="nav.energyAnalysis">能量分析</span></a></li>
+                        <li><a href="sleep-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-bed text-gray-500"></i><span data-i18n="nav.sleepReport">睡眠报告</span></a></li>
+                        <li><a href="nutrition-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-utensils text-gray-500"></i><span data-i18n="nav.nutritionBalance">营养平衡</span></a></li>
+                        <li><a href="training-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-running text-gray-500"></i><span data-i18n="nav.trainingLoad">训练负荷</span></a></li>
+                        <li><a href="stress-analysis.html" class="flex items-center space-x-3 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"><i class="fas fa-brain text-gray-500"></i><span data-i18n="nav.stressManagement">压力管理</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+            <div class="p-6 border-t border-gray-200">
+                <div class="text-center text-gray-500 text-sm">
+                    <p data-i18n="user.todayRecord">今日记录</p>：<span class="font-semibold text-green-600" data-i18n="user.completed">已完成</span>
+                    <p class="mt-1" data-i18n="user.continuousDays">连续记录</p>：<span class="font-semibold">14 天</span></p>
+                </div>
+            <!-- 语言切换 -->
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600" data-i18n="common.language">语言</span>
+                    <div class="flex space-x-2">
+                        <button data-language-switcher="zh" 
+                                class="px-3 py-1 text-sm rounded bg-blue-600 text-white" 
+                                onclick="i18n.switchLanguage('zh')">
+                            中文
+                        </button>
+                        <button data-language-switcher="en" 
+                                class="px-3 py-1 text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300" 
+                                onclick="i18n.switchLanguage('en')">
+                            English
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            </div>
+        </aside>
+
+        <!-- Mobile Header -->
+        <div class="md:hidden w-full bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between fixed top-0 z-10">
+            <div class="flex items-center space-x-3">
+                <button onclick="history.back()" class="text-gray-700"><i class="fas fa-arrow-left text-xl"></i></button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center"><i class="fas fa-dumbbell text-white text-sm"></i></div>
+                    <h1 class="font-bold text-gray-800">每日记录</h1>
+                
+                <!-- 移动端语言切换 -->
+                <div class="flex items-center space-x-2">
+                    <button onclick="i18n.switchLanguage('zh')" class="text-sm px-2 py-1 rounded bg-gray-100 text-gray-700">中</button>
+                    <button onclick="i18n.switchLanguage('en')" class="text-sm px-2 py-1 rounded bg-gray-100 text-gray-700">EN</button>
+                </div>
+    </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="md:ml-64 flex-1 p-4 md:p-6 pt-16 md:pt-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="dailyLog.title">每日记录</h2>
+                    <p class="text-gray-600 mt-1" data-i18n="dailyLog.subtitle">记录今天的运动、饮食、睡眠和身体数据</p>
+                </div>
+                <div class="flex items-center space-x-2 mt-4 md:mt-0">
+                    <span class="text-sm text-gray-600"><i class="far fa-calendar mr-2"></i><span id="currentDate">2026年3月15日</span></span>
+                </div>
+            </div>
+
+            <!-- Date Selector -->
+            <div class="dashboard-card p-4 mb-6">
+                <div class="flex items-center justify-between">
+                    <button class="p-2 hover:bg-gray-100 rounded-lg"><i class="fas fa-chevron-left text-gray-600"></i></button>
+                    <div class="flex space-x-2">
+                        <button class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">今天</button>
+                        <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">昨天</button>
+                        <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">3/13</button>
+                        <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">3/12</button>
+                    </div>
+                    <button class="p-2 hover:bg-gray-100 rounded-lg"><i class="fas fa-chevron-right text-gray-600"></i></button>
+                </div>
+            </div>
+
+            <!-- Form Sections -->
+            <form id="dailyLogForm" onsubmit="saveDailyLog(event)">
+                <!-- Sleep Section -->
+                <div class="dashboard-card p-6 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-bed text-blue-600 mr-2"></i>睡眠记录
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="sleep.sleepStart">入睡时间</label>
+                            <input type="time" name="sleepStart" class="form-input" value="23:00">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="sleep.sleepEnd">起床时间</label>
+                            <input type="time" name="sleepEnd" class="form-input" value="07:00">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="sleep.sleepDuration">睡眠时长 (小时)</label>
+                            <input type="number" name="sleepDuration" class="form-input" step="0.1" value="8.0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="sleep.sleepQuality">睡眠质量 (1-10)</label>
+                            <input type="range" name="sleepQuality" min="1" max="10" value="7" class="w-full" oninput="this.nextElementSibling.textContent = this.value">
+                            <span class="block text-xs text-gray-500 mt-1" data-i18n="sleep.qualityHint">1=很差，10=非常好</span>
+                    <span class="text-sm text-gray-600">7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Energy & Mood Section -->
+                <div class="dashboard-card p-6 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-bolt text-yellow-500 mr-2"></i>能量与情绪
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">晨起能量 (1-10)</label>
+                            <input type="range" name="morningEnergy" min="1" max="10" value="7" class="w-full" oninput="this.nextElementSibling.textContent = this.value">
+                            <span class="block text-xs text-gray-500 mt-1" data-i18n="energy.energyHint">请根据实际情况打分</span>
+                    <span class="text-sm text-gray-600">7</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">午间能量 (1-10)</label>
+                            <input type="range" name="middayEnergy" min="1" max="10" value="6" class="w-full" oninput="this.nextElementSibling.textContent = this.value">
+                            <span class="block text-xs text-gray-500 mt-1" data-i18n="energy.energyHint">请根据实际情况打分</span>
+                    <span class="text-sm text-gray-600">6</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">晚间能量 (1-10)</label>
+                            <input type="range" name="eveningEnergy" min="1" max="10" value="5" class="w-full" oninput="this.nextElementSibling.textContent = this.value">
+                            <span class="block text-xs text-gray-500 mt-1" data-i18n="energy.energyHint">请根据实际情况打分</span>
+                    <span class="text-sm text-gray-600">5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Body Metrics Section -->
+                <div class="dashboard-card p-6 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-weight text-green-600 mr-2"></i>身体指标
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">体重 (kg)</label>
+                            <input type="number" name="weight" class="form-input" step="0.1" value="55.2">
+                    <span class="block text-xs text-gray-500 mt-1">体重应在35-100kg之间</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">体脂率 (%)</label>
+                            <input type="number" name="bodyFat" class="form-input" step="0.1" value="22.5">
+                            <span class="block text-xs text-gray-500 mt-1">女性体脂率通常在15-35%之间</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">肌肉量 (kg)</label>
+                            <input type="number" name="muscleMass" class="form-input" step="0.1" value="22.0">
+                            <span class="block text-xs text-gray-500 mt-1">女性肌肉量通常在20-40kg之间</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">水分含量 (%)</label>
+                            <input type="number" name="waterContent" class="form-input" step="0.1" value="55.0">
+                            <span class="block text-xs text-gray-500 mt-1">正常范围为45-65%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nutrition Section -->
+                <div class="dashboard-card p-6 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-utensils text-orange-500 mr-2"></i>营养摄入
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">热量 (kcal)</label>
+                            <input type="number" name="calories" class="form-input" value="1850">
+                    <span class="block text-xs text-gray-500 mt-1">建议每日摄入1500-2500kcal</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">碳水化合物 (g)</label>
+                            <input type="number" name="carbs" class="form-input" value="220">
+                    <span class="block text-xs text-gray-500 mt-1">建议每日摄入130-300g</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">蛋白质 (g)</label>
+                            <input type="number" name="protein" class="form-input" value="85">
+                    <span class="block text-xs text-gray-500 mt-1">建议每日摄入46-100g</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">脂肪 (g)</label>
+                            <input type="number" name="fat" class="form-input" value="60">
+                    <span class="block text-xs text-gray-500 mt-1">建议每日摄入44-78g</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">膳食纤维 (g)</label>
+                            <input type="number" name="fiber" class="form-input" value="25">
+                    <span class="block text-xs text-gray-500 mt-1">建议每日摄入25-35g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Training Section -->
+                <div class="dashboard-card p-6 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-running text-purple-600 mr-2"></i>训练记录
+                    </h3>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">今日训练类型</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="trainingType" value="strength" class="rounded text-blue-600">
+                                <span class="text-sm" data-i18n="training.strength">力量训练</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="trainingType" value="cardio" class="rounded text-blue-600" checked>
+                                <span class="text-sm" data-i18n="training.cardio">有氧训练</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="trainingType" value="hiit" class="rounded text-blue-600">
+                                <span class="text-sm">HIIT</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="trainingType" value="stretching" class="rounded text-blue-600">
+                                <span class="text-sm" data-i18n="training.stretching">拉伸</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="trainingType" value="yoga" class="rounded text-blue-600">
+                                <span class="text-sm" data-i18n="training.yoga">瑜伽</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">训练时长 (分钟)</label>
+                            <input type="number" name="trainingDuration" class="form-input" value="60">
+                    <span class="block text-xs text-gray-500 mt-1" data-i18n="training.durationHint">建议20-120分钟</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="training.rpe">训练强度 RPE (1-10)</label>
+                            <input type="range" name="rpe" min="1" max="10" value="7" class="w-full" oninput="this.nextElementSibling.textContent = this.value">
+                            <span class="block text-xs text-gray-500 mt-1" data-i18n="training.rpeHint">1=非常轻松，10=极限强度</span>
+                    <span class="text-sm text-gray-600">7</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">训练组数</label>
+                            <input type="number" name="sets" class="form-input" value="12">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">训练次数</label>
+                            <input type="number" name="reps" class="form-input" value="48">
+                        </div>
+                    </div>
+
+                    <!-- Training Details Table -->
+                    <div class="mt-4">
+                        <h4 class="font-medium text-gray-700 mb-3">训练动作详情</h4>
+                        <div id="trainingDetails">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="text-left text-gray-500 border-b">
+                                        <th class="pb-2" data-i18n="training.exerciseName">动作名称</th>
+                                        <th class="pb-2" data-i18n="training.sets">组数</th>
+                                        <th class="pb-2" data-i18n="training.reps">次数</th>
+                                        <th class="pb-2">重量(kg)</th>
+                                        <th class="pb-2">RPE</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trainingTableBody">
+                                    <tr class="border-b">
+                                        <td class="py-2"><input type="text" class="form-input" value="深蹲" placeholder="动作名称"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="4" style="width:60px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="12" style="width:60px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="30" style="width:70px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="7" style="width:60px"></td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="py-2"><input type="text" class="form-input" value="硬拉" placeholder="动作名称"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="4" style="width:60px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="10" style="width:60px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="25" style="width:70px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="8" style="width:60px"></td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="py-2"><input type="text" class="form-input" value="卧推" placeholder="动作名称"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="4" style="width:60px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="12" style="width:60px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="20" style="width:70px"></td>
+                                        <td class="py-2"><input type="number" class="form-input" value="7" style="width:60px"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button type="button" onclick="addTrainingRow()" class="mt-3 text-sm text-blue-600 hover:underline">
+                                <i class="fas fa-plus mr-1"></i>添加动作
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stress & Recovery Section -->
+                <div class="dashboard-card p-6 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-brain text-pink-600 mr-2"></i>压力与恢复
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">心理压力 (1-10)</label>
+                            <input type="range" name="stressLevel" min="1" max="10" value="5" class="w-full" oninput="this.nextElementSibling.textContent = this.value">
+                            <span class="block text-xs text-gray-500 mt-1">1=非常轻松，10=极度紧张</span>
+                    <span class="text-sm text-gray-600">5</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">DOMS 肌肉酸痛 (1-10)</label>
+                            <input type="range" name="doms" min="1" max="10" value="3" class="w-full" oninput="this.nextElementSibling.textContent = this.value">
+                            <span class="block text-xs text-gray-500 mt-1">1=无酸痛，10=非常酸痛</span>
+                    <span class="text-sm text-gray-600">3</span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">主观恢复感受 (1-10)</label>
+                            <input type="range" name="recoveryFeel" min="1" max="10" value="8" class="w-full" oninput="this.nextElementSibling.textContent = this.value">
+                            <span class="block text-xs text-gray-500 mt-1">1=完全没恢复，10=完全恢复</span>
+                    <span class="text-sm text-gray-600">8</span>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">恢复活动（可多选）</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="recoveryActivity" value="foamRolling" class="rounded text-blue-600" checked>
+                                <span class="text-sm">泡沫轴</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="recoveryActivity" value="massage" class="rounded text-blue-600">
+                                <span class="text-sm">按摩</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="recoveryActivity" value="stretching" class="rounded text-blue-600" checked>
+                                <span class="text-sm" data-i18n="training.stretching">拉伸</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="recoveryActivity" value="coldShower" class="rounded text-blue-600">
+                                <span class="text-sm">冷水澡</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="recoveryActivity" value="sleepExtra" class="rounded text-blue-600">
+                                <span class="text-sm">额外睡眠</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes Section -->
+                <div class="dashboard-card p-6 mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-sticky-note text-yellow-600 mr-2"></i>备注
+                    </h3>
+                    <textarea name="notes" class="form-input" rows="3" placeholder="今天有什么特殊情况？身体感受、训练感受、饮食变化等..."></textarea>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="flex justify-end space-x-4">
+                    <button type="button" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200">
+                        保存草稿
+                    </button>
+                    <button type="submit" class="btn-success flex items-center space-x-2">
+                        <i class="fas fa-save"></i>
+                        <span data-i18n="buttons.save">保存记录</span>
+                    </button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        <script src="js/i18n.js"></script>
+        // 设置当前日期
+        function setCurrentDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const days = ['日', '一', '二', '三', '四', '五', '六'];
+            const weekDay = days[now.getDay()];
+            const dateString = `${year}年${month}月${day}日 星期${weekDay}`;
+            
+            const dateElement = document.getElementById('currentDate');
+            if (dateElement) {
+                dateElement.textContent = dateString;
+            }
+            
+            // 同时设置表单中的日期字段（如果需要）
+            const dateInputs = document.querySelectorAll('input[name="date"]');
+            dateInputs.forEach(input => {
+                input.value = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+            });
+        }
+        
+        // 页面加载后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📱 页面加载完成，开始初始化...');
+                        console.log('[DEBUG] DOM加载完成，开始初始化...');
+            setCurrentDate();
+            setupDateButtons();
+        });
+        
+                // 设置动态日期按钮 - 修复版本
+                // 设置动态日期按钮 - 终极修复版
+                // 设置动态日期按钮 - 终极简化版
+        function setupDateButtons() {
+            console.log('[DEBUG] 开始设置动态日期按钮');
+            
+            try {
+                const now = new Date();
+                console.log('[DEBUG] 当前日期:', now.toISOString().split('T')[0]);
+                
+                // 查找按钮容器
+                const buttonGroup = document.querySelector('.dashboard-card .flex.space-x-2');
+                if (!buttonGroup) {
+                    console.error('[ERROR] 找不到日期按钮组');
+                    return;
+                }
+                
+                // 获取4个日期按钮
+                const buttons = buttonGroup.querySelectorAll('button');
+                console.log('[DEBUG] 找到', buttons.length, '个按钮');
+                
+                if (buttons.length < 4) {
+                    console.error('[ERROR] 需要4个按钮，只找到', buttons.length);
+                    return;
+                }
+                
+                // 更新每个按钮
+                for (let i = 0; i < 4; i++) {
+                    const button = buttons[i];
+                    
+                    // 计算日期
+                    const date = new Date(now);
+                    date.setDate(now.getDate() - i);
+                    
+                    // 设置按钮文本
+                    let buttonText = '';
+                    if (i < 2) {
+                        buttonText = ['今天', '昨天'][i];
+                    } else {
+                        buttonText = (date.getMonth() + 1) + '/' + date.getDate();
+                    }
+                    
+                    // 更新文本
+                    button.textContent = buttonText;
+                    
+                    // 设置日期属性
+                    const dateStr = date.toISOString().split('T')[0];
+                    button.setAttribute('data-date', dateStr);
+                    
+                    console.log('[DEBUG] 按钮', i, ':', buttonText, '(', dateStr, ')');
+                    
+                    // 克隆按钮以清除旧事件
+                    const newButton = button.cloneNode(true);
+                    button.parentNode.replaceChild(newButton, button);
+                    
+                    // 添加点击事件
+                    newButton.addEventListener('click', async function() {
+                        const date = this.getAttribute('data-date');
+                        console.log('[DEBUG] 点击按钮:', this.textContent, '日期:', date);
+                        
+                        // 立即更新高亮
+                        updateButtonHighlight(date);
+                        
+                        // 加载数据
+                        if (date) {
+                            await loadDailyLog(date);
+                        }
+                    });
+                    
+                    // 设置初始高亮
+                    if (i === 0) {
+                        newButton.className = 'px-4 py-2 bg-blue-600 text-white rounded-lg text-sm';
+                    } else {
+                        newButton.className = 'px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200';
+                    }
+                }
+                
+                console.log('[DEBUG] 日期按钮设置完成');
+                
+            } catch (error) {
+                console.error('[ERROR] 设置日期按钮失败:', error);
+            }
+        }
+        function fillFormWithData(data) {
+            // 睡眠数据
+            if (data.sleep) {
+                setInputValue('sleepStart', data.sleep.sleep_start);
+                setInputValue('sleepEnd', data.sleep.sleep_end);
+                setInputValue('sleepDuration', data.sleep.sleep_duration);
+                setInputValue('sleepQuality', data.sleep.sleep_quality);
+            }
+            
+            // 能量数据
+            if (data.energy) {
+                setInputValue('morningEnergy', data.energy.morning_energy);
+                setInputValue('middayEnergy', data.energy.midday_energy);
+                setInputValue('eveningEnergy', data.energy.evening_energy);
+            }
+            
+            // 身体数据
+            if (data.body) {
+                setInputValue('weight', data.body.weight);
+                setInputValue('bodyFat', data.body.body_fat);
+                setInputValue('muscleMass', data.body.muscle_mass);
+                setInputValue('waterContent', data.body.water_content);
+            }
+            
+            // 营养数据
+            if (data.nutrition) {
+                setInputValue('calories', data.nutrition.calories);
+                setInputValue('carbs', data.nutrition.carbs);
+                setInputValue('protein', data.nutrition.protein);
+                setInputValue('fat', data.nutrition.fat);
+                setInputValue('fiber', data.nutrition.fiber);
+            }
+            
+            // 训练数据
+            if (data.training) {
+                setInputValue('trainingDuration', data.training.duration);
+                setInputValue('rpe', data.training.rpe);
+                
+                // 训练类型复选框
+                if (data.training.training_types && Array.isArray(data.training.training_types)) {
+                    document.querySelectorAll('input[name="trainingType"]').forEach(checkbox => {
+                        checkbox.checked = data.training.training_types.includes(checkbox.value);
+                    });
+                }
+                
+                // 训练动作表格
+                if (data.training.exercises && Array.isArray(data.training.exercises)) {
+                    const tbody = document.getElementById('trainingTableBody');
+                    tbody.innerHTML = ''; // 清空现有行
+                    
+                    data.training.exercises.forEach(exercise => {
+                        const row = document.createElement('tr');
+                        row.className = 'border-b';
+                        row.innerHTML = `
+                            <td class="py-2"><input type="text" class="form-input" value="${exercise.name || ''}" placeholder="动作名称"></td>
+                            <td class="py-2"><input type="number" class="form-input" value="${exercise.sets || 0}" style="width:60px"></td>
+                            <td class="py-2"><input type="number" class="form-input" value="${exercise.reps || 0}" style="width:60px"></td>
+                            <td class="py-2"><input type="number" class="form-input" value="${exercise.weight || 0}" style="width:70px"></td>
+                            <td class="py-2"><input type="number" class="form-input" value="${exercise.rpe || 7}" style="width:60px"></td>
+                            <td class="py-2"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                }
+            }
+            
+            // 压力恢复数据
+            if (data.stress_recovery) {
+                setInputValue('stressLevel', data.stress_recovery.stress_level);
+                setInputValue('doms', data.stress_recovery.doms);
+                setInputValue('recoveryFeel', data.stress_recovery.recovery_feel);
+                
+                // 恢复活动复选框
+                if (data.stress_recovery.recovery_activities && Array.isArray(data.stress_recovery.recovery_activities)) {
+                    document.querySelectorAll('input[name="recoveryActivity"]').forEach(checkbox => {
+                        checkbox.checked = data.stress_recovery.recovery_activities.includes(checkbox.value);
+                    });
+                }
+            }
+            
+            // 备注
+            setTextareaValue('notes', data.notes || '');
+        }
+        
+        // 辅助函数：设置输入框值
+        function setInputValue(name, value) {
+            const element = document.querySelector(`[name="${name}"]`);
+            if (element && value !== null && value !== undefined) {
+                element.value = value;
+            }
+        }
+        
+        // 辅助函数：设置文本区域值
+        function setTextareaValue(name, value) {
+            const element = document.querySelector(`textarea[name="${name}"]`);
+            if (element && value !== null && value !== undefined) {
+                element.value = value;
+            }
+        }
+        
+        // 清空表单以准备新建记录
+        function clearForm() {
+            // 清空输入框
+            document.querySelectorAll('input[type="text"], input[type="number"]').forEach(input => {
+                if (!input.hasAttribute('data-preserve')) {
+                    input.value = '';
+                }
+            });
+            
+            // 取消所有复选框
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // 清空文本区域
+            document.querySelectorAll('textarea').forEach(textarea => {
+                textarea.value = '';
+            });
+            
+            // 清空训练表格
+            const tbody = document.getElementById('trainingTableBody');
+            tbody.innerHTML = '';
+        }
+        
+        // 更新按钮高亮状态
+        function updateButtonHighlight(selectedDate) {
+            const buttons = document.querySelectorAll('.flex.space-x-2 button');
+            buttons.forEach(button => {
+                const buttonDate = button.getAttribute('data-date');
+                if (buttonDate === selectedDate) {
+                    button.classList.remove('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+                    button.classList.add('bg-blue-600', 'text-white');
+                } else {
+                    button.classList.remove('bg-blue-600', 'text-white');
+                    button.classList.add('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+                }
+            });
+        }
+        
+        function addTrainingRow() {
+            const tbody = document.getElementById('trainingTableBody');
+            const row = document.createElement('tr');
+            row.className = 'border-b';
+            row.innerHTML = `
+                <td class="py-2"><input type="text" class="form-input" placeholder="动作名称"></td>
+                <td class="py-2"><input type="number" class="form-input" value="3" style="width:60px"></td>
+                <td class="py-2"><input type="number" class="form-input" value="10" style="width:60px"></td>
+                <td class="py-2"><input type="number" class="form-input" value="0" style="width:70px"></td>
+                <td class="py-2"><input type="number" class="form-input" value="7" style="width:60px"></td>
+                <td class="py-2"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        async function saveDailyLog(event) {
+            event.preventDefault();
+            
+            // 显示加载状态
+            const submitButton = event.target.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>保存中...</span>';
+            submitButton.disabled = true;
+            
+            try {
+                // 收集表单数据
+                const form = document.getElementById('dailyLogForm');
+                const formData = new FormData(form);
+                
+                // 获取当前日期
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = (now.getMonth() + 1).toString().padStart(2, '0');
+                const day = now.getDate().toString().padStart(2, '0');
+                const today = `${year}-${month}-${day}`;
+                
+                // 收集训练动作详情
+                const exercises = [];
+                const exerciseRows = document.querySelectorAll('#trainingTableBody tr');
+                exerciseRows.forEach(row => {
+                    const inputs = row.querySelectorAll('input');
+                    if (inputs.length >= 5) {
+                        exercises.push({
+                            name: inputs[0].value || '',
+                            sets: parseInt(inputs[1].value) || 0,
+                            reps: parseInt(inputs[2].value) || 0,
+                            weight: parseFloat(inputs[3].value) || 0,
+                            rpe: parseInt(inputs[4].value) || 7
+                        });
+                    }
+                });
+                
+                // 获取训练类型（复选框）
+                const trainingTypes = [];
+                document.querySelectorAll('input[name="trainingType"]:checked').forEach(checkbox => {
+                    trainingTypes.push(checkbox.value);
+                });
+                
+                // 获取恢复活动（复选框）
+                const recoveryActivities = [];
+                document.querySelectorAll('input[name="recoveryActivity"]:checked').forEach(checkbox => {
+                    recoveryActivities.push(checkbox.value);
+                });
+                
+                // 构建API请求数据
+                const requestData = {
+                    user_id: 1, // 默认为用户1
+                    sleep: {
+                        date: today,
+                        sleep_start: formData.get('sleepStart') || '23:00',
+                        sleep_end: formData.get('sleepEnd') || '07:00',
+                        sleep_duration: parseFloat(formData.get('sleepDuration')) || 8.0,
+                        sleep_quality: parseInt(formData.get('sleepQuality')) || 7
+                    },
+                    energy: {
+                        date: today,
+                        morning_energy: parseInt(formData.get('morningEnergy')) || 7,
+                        midday_energy: parseInt(formData.get('middayEnergy')) || 6,
+                        evening_energy: parseInt(formData.get('eveningEnergy')) || 5
+                    },
+                    body: {
+                        date: today,
+                        weight: parseFloat(formData.get('weight')) || 55.2,
+                        body_fat: parseFloat(formData.get('bodyFat')) || 22.5,
+                        muscle_mass: parseFloat(formData.get('muscleMass')) || 22.0,
+                        water_content: parseFloat(formData.get('waterContent')) || 55.0
+                    },
+                    nutrition: {
+                        date: today,
+                        calories: parseInt(formData.get('calories')) || 1850,
+                        carbs: parseFloat(formData.get('carbs')) || 220,
+                        protein: parseFloat(formData.get('protein')) || 85,
+                        fat: parseFloat(formData.get('fat')) || 60,
+                        fiber: parseFloat(formData.get('fiber')) || 25
+                    },
+                    training: {
+                        date: today,
+                        training_types: trainingTypes,
+                        duration: parseInt(formData.get('trainingDuration')) || 60,
+                        rpe: parseInt(formData.get('rpe')) || 7,
+                        exercises: exercises
+                    },
+                    stress_recovery: {
+                        date: today,
+                        stress_level: parseInt(formData.get('stressLevel')) || 5,
+                        doms: parseInt(formData.get('doms')) || 3,
+                        recovery_feel: parseInt(formData.get('recoveryFeel')) || 8,
+                        recovery_activities: recoveryActivities
+                    },
+                    notes: formData.get('notes') || ''
+                };
+                
+                // 调用后端API
+                const response = await fetch('http://121.36.36.178:6868/api/daily-log', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(`记录已保存！\n\n训练负荷: ${result.calculated_values?.training_load || 'N/A'}\n恢复评分: ${result.calculated_values?.recovery_score || 'N/A'}\n疲劳累积: ${result.calculated_values?.fatigue_accumulation || 'N/A'}\n准备度评分: ${result.calculated_values?.readiness_score || 'N/A'}`);
+                } else {
+                    throw new Error(result.detail || '保存失败');
+                }
+                
+            } catch (error) {
+                console.error('保存失败:', error);
+                alert(`保存失败: ${error.message}\n\n请检查后端服务是否运行，或查看控制台获取详细信息。`);
+            } finally {
+                // 恢复按钮状态
+                if (submitButton) {
+                    submitButton.innerHTML = originalText;
+                    submitButton.disabled = false;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

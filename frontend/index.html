@@ -278,7 +278,9 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                 <!-- Weight Trend -->
                 <div class="dashboard-card p-6">
-                    <h3 class="font-semibold text-gray-800 mb-4">体重趋势 (kg)</h3>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gray-800">体重趋势 (kg)</h3>
+                    </div>
                     <div class="h-64">
                         <canvas id="weightChart"></canvas>
                     </div>
@@ -288,8 +290,8 @@
                             <p class="text-lg font-bold">55.2 kg</p>
                         </div>
                         <div>
-                            <p class="text-sm text-gray-500">7日变化</p>
-                            <p class="text-lg font-bold text-green-600">-0.3 kg</p>
+                            <p class="text-sm text-gray-500">7日波动</p>
+                            <p class="text-lg font-bold">+0.8 kg</p>
                         </div>
                         <div>
                             <p class="text-sm text-gray-500">目标体重</p>
@@ -416,6 +418,7 @@
             <!-- Footer -->
             <div class="mt-8 pt-6 border-t border-gray-200">
                 <p class="text-center text-gray-500 text-sm">Lea Fitness - 个人运动员分析平台 | 数据最后更新: 今日 08:30 | <a href="#" class="text-blue-600 hover:underline">刷新数据</a></p>
+                <p class="text-center text-gray-400 text-xs mt-1">版本: v1.5.2 | 修复图表重绘错误 | 部署时间: 2026-03-23 12:46</p>
             </div>
         </main>
     </div>
@@ -429,32 +432,7 @@
         
         // Initialize Charts
         document.addEventListener('DOMContentLoaded', function() {
-            // Weight Trend Chart
-            const weightCtx = document.getElementById('weightChart').getContext('2d');
-            new Chart(weightCtx, {
-                type: 'line',
-                data: {
-                    labels: ['3/8', '3/9', '3/10', '3/11', '3/12', '3/13', '3/14', '3/15'],
-                    datasets: [{
-                        label: '体重 (kg)',
-                        data: [55.8, 55.7, 55.6, 55.5, 55.4, 55.3, 55.2, 55.2],
-                        borderColor: '#3b82f6',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        borderWidth: 2,
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: false, min: 54.5, max: 56.5, grid: { color: 'rgba(0,0,0,0.05)' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
+            // Weight Trend Chart - 现在由dynamic_weight_chart.js动态管理
             
             // Energy Trend Chart
             const energyCtx = document.getElementById('energyChart').getContext('2d');
@@ -633,7 +611,15 @@
                     }
                     
                     // 训练负荷跟踪区域（在训练建议卡片中）
-                    const trainingRecommendationCard = document.querySelector('.dashboard-card:has(h3:contains("今日训练建议"))');
+                    let trainingRecommendationCard = null;
+                    const trainingCards = document.querySelectorAll('.dashboard-card');
+                    for (let card of trainingCards) {
+                        const h3 = card.querySelector('h3');
+                        if (h3 && h3.textContent.includes('今日训练建议')) {
+                            trainingRecommendationCard = card;
+                            break;
+                        }
+                    }
                     if (trainingRecommendationCard && recent_data && recent_data.length > 0) {
                         const recentLoads = recent_data.map(d => d.training_load || 0).filter(v => v > 0);
                         if (recentLoads.length > 0) {
@@ -671,5 +657,10 @@
             }
         });
     </script>
+    
+    <!-- 动态体重趋势图 -->
+    <script src="js/dynamic_weight_chart.js"></script>
+    <!-- 动态仪表板图表（能量、睡眠vs能量、训练负荷vs疲劳） -->
+    <script src="js/dashboard_charts.js"></script>
 </body>
 </html>

@@ -56,9 +56,14 @@ class DashboardCharts {
         
         const ctx = canvas.getContext('2d');
         
-        // 销毁已存在的图表
+        // 销毁已存在的图表，并重置Canvas
         if (this.charts.energyChart) {
-            this.charts.energyChart.destroy();
+            try {
+                this.charts.energyChart.destroy();
+                this.charts.energyChart = null;
+            } catch (e) {
+                console.warn('销毁能量图表时出错:', e);
+            }
         }
         
         this.charts.energyChart = new Chart(ctx, {
@@ -121,9 +126,14 @@ class DashboardCharts {
         
         const ctx = canvas.getContext('2d');
         
-        // 销毁已存在的图表
+        // 销毁已存在的图表，并重置Canvas
         if (this.charts.sleepEnergyChart) {
-            this.charts.sleepEnergyChart.destroy();
+            try {
+                this.charts.sleepEnergyChart.destroy();
+                this.charts.sleepEnergyChart = null;
+            } catch (e) {
+                console.warn('销毁睡眠能量图表时出错:', e);
+            }
         }
         
         this.charts.sleepEnergyChart = new Chart(ctx, {
@@ -198,9 +208,14 @@ class DashboardCharts {
         
         const ctx = canvas.getContext('2d');
         
-        // 销毁已存在的图表
+        // 销毁已存在的图表，并重置Canvas
         if (this.charts.trainingFatigueChart) {
-            this.charts.trainingFatigueChart.destroy();
+            try {
+                this.charts.trainingFatigueChart.destroy();
+                this.charts.trainingFatigueChart = null;
+            } catch (e) {
+                console.warn('销毁训练疲劳图表时出错:', e);
+            }
         }
         
         this.charts.trainingFatigueChart = new Chart(ctx, {

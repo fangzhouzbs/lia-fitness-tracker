@@ -200,7 +200,6 @@ class DynamicWeightChart {
             const margin = range * 0.1; // 10%边距
             
             this.charts.weightChart = new Chart(ctx, {
-            this.currentChart = this.charts.weightChart; // 兼容旧代码
                 type: 'line',
                 data: {
                     labels: dates,
@@ -252,6 +251,9 @@ class DynamicWeightChart {
                     }
                 }
             });
+            
+            // 保持兼容性，设置currentChart引用
+            this.currentChart = this.charts.weightChart;
         } catch (error) {
             console.error('渲染图表失败:', error);
         }

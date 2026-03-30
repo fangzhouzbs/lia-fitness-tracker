@@ -1,0 +1,152 @@
+// Prisma Schema for Lea Fitness V2 Application
+// Uses MySQL database with v2_ table prefix to avoid conflicts with V1
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// User model with authentication and preferences
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String?  @unique
+  passwordHash String
+  roleId       String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  // Relations
+  role        Role              @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  preferences UserPreference[]
+  records     FitnessRecord[]
+  
+  @@map("v2_users")
+}
+
+// Role-based access control
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique // admin, athlete, coach, viewer
+  description String
+  
+  // Relations
+  users       User[]
+  permissions RolePermission[]
+  
+  @@map("v2_roles")
+}
+
+// Permission definitions
+model Permission {
+  id          String   @id @default(uuid())
+  resource    String   // record, dashboard, settings, user
+  action      String   // create, read, update, delete
+  description String
+  
+  // Relations
+  rolePermissions RolePermission[]
+  
+  @@map("v2_permissions")
+}
+
+// Join table for role-permission mapping
+model RolePermission {
+  roleId       String
+  permissionId String
+  
+  // Relations
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  
+  @@id([roleId, permissionId])
+  @@map("v2_role_permissions")
+}
+
+// User preferences for language, theme, etc.
+model UserPreference {
+  id         String   @id @default(uuid())
+  userId     String
+  preference String   // language, theme, notifications
+  value      String
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, preference])
+  @@map("v2_user_preferences")
+}
+
+// Fitness records for tracking all metrics
+model FitnessRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  date        DateTime
+  
+  // Body metrics
+  weight         Float?
+  bodyFat        Float?
+  energyLevel    Int?    @db.TinyInt
+  fatigueLevel   Int?    @db.TinyInt
+  
+  // Sleep metrics
+  sleepHours     Float?
+  sleepQuality   Int?    @db.TinyInt
+  sleepStart     String? // HH:mm
+  sleepEnd       String? // HH:mm
+  
+  // Nutrition metrics
+  calories       Int?
+  protein        Float?
+  carbohydrates  Float?
+  fat            Float?
+  waterIntake    Float?
+  
+  // Training metrics
+  trainingTypes   Json?        // Array of training types
+  durationMinutes Int?
+  rpeScore        Float?       // Rate of Perceived Exertion
+  exercises       Json?        // Array of exercise details
+  trainingLoad    Float?       // Calculated training load
+  
+  // Recovery and lifestyle
+  stressLevel      Int? @db.TinyInt
+  recoveryScore    Float?
+  readinessScore   Float?
+  moodScore        Int? @db.TinyInt
+  stepCount        Int?
+  
+  // Recovery activities
+  recoveryActivities Json?
+  
+  notes String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, date])
+  @@map("v2_fitness_records")
+}
+
+// Future: For coach-athlete relationships
+model UserRelationship {
+  id        String   @id @default(uuid())
+  coachId   String   // User with coach role
+  athleteId String   // User with athlete role
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  
+  // Relations
+  coach   User @relation("CoachRelationships", fields: [coachId], references: [id])
+  athlete User @relation("AthleteRelationships", fields: [athleteId], references: [id])
+  
+  @@unique([coachId, athleteId])
+  @@map("v2_user_relationships")
+}
